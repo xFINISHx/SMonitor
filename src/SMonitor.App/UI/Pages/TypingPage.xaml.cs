@@ -45,8 +45,8 @@ public partial class TypingPage : UserControl, IRefreshablePage
 
     private void UpdateMinLenLabel()
     {
-        if (MinWordText != null)
-            MinWordText.Text = $"{_svc.Settings.Current.Typing.MinWordLength} " + Loc.T("симв.", "ch");
+        if (!IsInitialized || MinWordText == null) return;
+        MinWordText.Text = $"{_svc.Settings.Current.Typing.MinWordLength} " + Loc.T("симв.", "ch");
     }
 
     private void OnMinLenChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => UpdateMinLenLabel();

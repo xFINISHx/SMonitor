@@ -42,7 +42,7 @@ public partial class App : Application
         Program.MarkReady();
 
         bool hasCommand = _args.Any(a => a.ToLowerInvariant() is
-            "--switch" or "--move" or "--mode" or "--monitors" or "--clipboard" or "--history" or "--settings" or "--convert-word" or "--convert-line" or "--check-update" or "--quit" or "--show");
+            "--switch" or "--move" or "--mode" or "--monitors" or "--typing" or "--clipboard" or "--history" or "--settings" or "--convert-word" or "--convert-line" or "--check-update" or "--quit" or "--show");
 
         if (hasCommand)
         {

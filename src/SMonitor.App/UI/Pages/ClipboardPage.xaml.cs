@@ -96,12 +96,12 @@ public partial class ClipboardPage : UserControl, IRefreshablePage
 
     private void UpdateSliderLabels()
     {
-        if (HoldMsText == null) return;
+        if (!IsInitialized) return;
         var c = _svc.Settings.Current.Clipboard;
-        HoldMsText.Text = $"{c.HoldMs} " + Loc.T("мс", "ms");
-        AutoCloseText.Text = $"{c.PopupAutoCloseSec} " + Loc.T("с", "s");
-        MaxImgText.Text = $"{c.MaxImageMb} " + Loc.T("МБ", "MB");
-        RetentionText.Text = $"{c.RetentionDays} " + Loc.T("дн", "d");
+        if (HoldMsText != null) HoldMsText.Text = $"{c.HoldMs} " + Loc.T("мс", "ms");
+        if (AutoCloseText != null) AutoCloseText.Text = $"{c.PopupAutoCloseSec} " + Loc.T("с", "s");
+        if (MaxImgText != null) MaxImgText.Text = $"{c.MaxImageMb} " + Loc.T("МБ", "MB");
+        if (RetentionText != null) RetentionText.Text = $"{c.RetentionDays} " + Loc.T("дн", "d");
     }
 
     private void OnSliderLabelsUpdate(object sender, RoutedPropertyChangedEventArgs<double> e) => UpdateSliderLabels();

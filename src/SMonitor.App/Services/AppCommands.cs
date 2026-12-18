@@ -24,6 +24,7 @@ public sealed class AppCommands
                 case "--clipboard": ShowPastePopup(); break;
                 case "--history": ShowHistory(); break;
                 case "--monitors": ShowMain("monitors"); break;
+                case "--typing": ShowMain("typing"); break;
                 case "--settings": ShowMain("general"); break;
                 case "--convert-word": _svc.Typing.RequestConvertWord(); break;
                 case "--convert-line": _svc.Typing.RequestConvertLine(); break;

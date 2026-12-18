@@ -55,8 +55,8 @@ public partial class MonitorsPage : UserControl, IRefreshablePage
 
     private void UpdateOverlayMsLabel()
     {
-        if (OverlayMsText != null)
-            OverlayMsText.Text = $"{_svc.Settings.Current.Monitors.OverlayMs} " + Loc.T("мс", "ms");
+        if (!IsInitialized || OverlayMsText == null) return;
+        OverlayMsText.Text = $"{_svc.Settings.Current.Monitors.OverlayMs} " + Loc.T("мс", "ms");
     }
 
     private void OnOverlayMsChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => UpdateOverlayMsLabel();
