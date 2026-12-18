@@ -1,0 +1,222 @@
+<UserControl x:Class="SMonitor.App.UI.Pages.MonitorsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:ctrl="clr-namespace:SMonitor.App.UI.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,10,20">
+            <TextBlock Text="{DynamicResource S_MonTitle}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{DynamicResource S_MonSubtitle}" Style="{StaticResource PageSubtitle}" />
+
+            <!-- Display modes (Win+P) & All Physical Displays -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <ui:Button Content="{DynamicResource S_BtnTestOverlay}" Appearance="Secondary" Margin="0,0,8,0" Click="OnTestOverlay" />
+                            <ui:Button Content="{DynamicResource S_BtnRefresh}" Appearance="Secondary" Click="OnRefreshLayout" />
+                        </StackPanel>
+                        <TextBlock Text="{DynamicResource S_MonModesHeader}"
+                                   VerticalAlignment="Center" FontSize="13.5" FontWeight="Medium" />
+                    </DockPanel>
+
+                    <WrapPanel Margin="0,0,0,10">
+                        <ui:Button Content="{DynamicResource S_BtnToggle12Long}" Appearance="Primary" Margin="0,0,8,6" Click="OnToggleDisplay" />
+                        <ui:Button x:Name="BtnModeInternal" Content="{DynamicResource S_ModeOnly1Long}" Appearance="Secondary" Margin="0,0,6,6" Tag="internal" Click="OnModeClick" />
+                        <ui:Button x:Name="BtnModeExternal" Content="{DynamicResource S_ModeOnly2Long}" Appearance="Secondary" Margin="0,0,6,6" Tag="external" Click="OnModeClick" />
+                        <ui:Button x:Name="BtnModeExtend" Content="{DynamicResource S_ModeExtend}" Appearance="Secondary" Margin="0,0,6,6" Tag="extend" Click="OnModeClick" />
+                        <ui:Button x:Name="BtnModeClone" Content="{DynamicResource S_ModeClone}" Appearance="Secondary" Margin="0,0,0,6" Tag="clone" Click="OnModeClick" />
+                    </WrapPanel>
+
+                    <UniformGrid x:Name="DisplaysGrid" Rows="1" Margin="0,2,0,8" />
+
+                    <Border CornerRadius="8" Background="{DynamicResource LayerFillColorAltBrush}" Padding="10" MinHeight="92">
+                        <Canvas x:Name="LayoutCanvas" Height="86" HorizontalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{DynamicResource S_MonHotkeysSection}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <ui:ToggleSwitch x:Name="EnabledToggle" DockPanel.Dock="Right"
+                                         IsChecked="{Binding Enabled, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_MonEnableHotkeys}" FontSize="14" FontWeight="Medium" />
+                            <TextBlock Text="{DynamicResource S_MonEnableHotkeysDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S_MonHkToggle12}" VerticalAlignment="Center" FontSize="13.5" />
+                        <ctrl:HotkeyBox Grid.Column="1" HotkeyText="{Binding ModeToggleHotkey, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S_MonHkOnly1}" VerticalAlignment="Center" FontSize="13.5" />
+                        <ctrl:HotkeyBox Grid.Column="1" HotkeyText="{Binding ModeInternalHotkey, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S_MonHkOnly2}" VerticalAlignment="Center" FontSize="13.5" />
+                        <ctrl:HotkeyBox Grid.Column="1" HotkeyText="{Binding ModeExternalHotkey, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S_MonHkExtend}" VerticalAlignment="Center" FontSize="13.5" />
+                        <ctrl:HotkeyBox Grid.Column="1" HotkeyText="{Binding ModeExtendHotkey, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S_MonHkClone}" VerticalAlignment="Center" FontSize="13.5" />
+                        <ctrl:HotkeyBox Grid.Column="1" HotkeyText="{Binding ModeCloneHotkey, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Separator Margin="0,10" Opacity="0.2" />
+
+                    <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S_MonHkNext}" VerticalAlignment="Center" FontSize="13.5" />
+                        <ctrl:HotkeyBox Grid.Column="1" HotkeyText="{Binding NextHotkey, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S_MonHkPrev}" VerticalAlignment="Center" FontSize="13.5" />
+                        <ctrl:HotkeyBox Grid.Column="1" HotkeyText="{Binding PrevHotkey, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S_MonHkMoveNext}" VerticalAlignment="Center" FontSize="13.5" />
+                        <ctrl:HotkeyBox Grid.Column="1" HotkeyText="{Binding MoveWindowNextHotkey, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Margin="0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource S_MonHkMovePrev}" VerticalAlignment="Center" FontSize="13.5" />
+                        <ctrl:HotkeyBox Grid.Column="1" HotkeyText="{Binding MoveWindowPrevHotkey, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_MonHkJump}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_MonHkJumpDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                        <ctrl:HotkeyBox Grid.Column="1" ModifiersOnly="True" HotkeyText="{Binding JumpModifier, Mode=TwoWay}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{DynamicResource S_MonBehaviorSection}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <ComboBox x:Name="CursorModeBox" DockPanel.Dock="Right" Width="220" SelectionChanged="OnCursorModeChanged">
+                            <ComboBoxItem Content="{DynamicResource S_CursorRemember}" Tag="Remember" />
+                            <ComboBoxItem Content="{DynamicResource S_CursorCenter}" Tag="Center" />
+                            <ComboBoxItem Content="{DynamicResource S_CursorRelative}" Tag="KeepRelative" />
+                        </ComboBox>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_MonCursorPos}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_MonCursorPosDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FocusWindow, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_MonFocusWindow}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_MonFocusWindowDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding WrapAround, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_MonWrapAround}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_MonWrapAroundDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding ShowOverlay, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_MonShowOverlay}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_MonShowOverlayDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,8,0,0">
+                        <TextBlock x:Name="OverlayMsText" DockPanel.Dock="Right" Width="66" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider x:Name="OverlayMsSlider" Minimum="300" Maximum="2500" TickFrequency="100" IsSnapToTickEnabled="True"
+                                DockPanel.Dock="Right" Width="180" Margin="12,0" VerticalAlignment="Center"
+                                Value="{Binding OverlayMs, Mode=TwoWay}" ValueChanged="OnOverlayMsChanged" />
+                        <TextBlock Text="{DynamicResource S_MonOverlayDuration}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{DynamicResource S_MonShortcutsSection}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <ui:Button Content="{DynamicResource S_BtnAllStartMenu}" Appearance="Secondary" Margin="0,0,8,0" Click="OnCreateStartMenuAll" />
+                            <ui:Button Content="{DynamicResource S_BtnAllDesktop}" Appearance="Primary" Click="OnCreateDesktopAll" />
+                        </StackPanel>
+                        <TextBlock Text="{DynamicResource S_MonShortcutsHint}"
+                                   VerticalAlignment="Center" Style="{StaticResource Hint}" />
+                    </DockPanel>
+
+                    <ItemsControl x:Name="ShortcutsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="6" Padding="10,7" Margin="0,2"
+                                        Background="{DynamicResource LayerFillColorAltBrush}">
+                                    <DockPanel>
+                                        <ui:Button DockPanel.Dock="Right" Content="{DynamicResource S_BtnToDesktop}" Appearance="Secondary"
+                                                   Padding="10,4" FontSize="12" Tag="{Binding}" Click="OnCreateOneShortcut" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Medium" />
+                                            <TextBlock Text="{Binding Description}" FontSize="11.5" Opacity="0.65" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

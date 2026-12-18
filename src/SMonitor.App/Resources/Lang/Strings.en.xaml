@@ -1,0 +1,211 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- MainWindow -->
+    <sys:String x:Key="S_BrandSubtitle">Workspace Hub</sys:String>
+    <sys:String x:Key="S_NavDashboard">Overview</sys:String>
+    <sys:String x:Key="S_NavMonitors">Monitors</sys:String>
+    <sys:String x:Key="S_NavClipboard">Clipboard</sys:String>
+    <sys:String x:Key="S_NavTyping">Auto-Correct</sys:String>
+    <sys:String x:Key="S_NavUpdates">Updates</sys:String>
+    <sys:String x:Key="S_NavGeneral">Settings</sys:String>
+    <sys:String x:Key="S_StatusActive">Active</sys:String>
+    <sys:String x:Key="S_BtnUpdateNow">Update</sys:String>
+
+    <!-- DashboardPage -->
+    <sys:String x:Key="S_DashTitle">Overview</sys:String>
+    <sys:String x:Key="S_DashSubtitle">Quick access to every SMonitor feature: display switching, multi-clipboard, and smart typing.</sys:String>
+    <sys:String x:Key="S_StatMonitors">MONITORS</sys:String>
+    <sys:String x:Key="S_StatClipboard">CLIPBOARD</sys:String>
+    <sys:String x:Key="S_StatTyping">AUTO-CORRECT</sys:String>
+    <sys:String x:Key="S_DashMapSection">Connected Displays &amp; Modes (Win+P)</sys:String>
+    <sys:String x:Key="S_DashBtnToggle12">1 ↔ 2</sys:String>
+    <sys:String x:Key="S_ModeOnly1">1st Only</sys:String>
+    <sys:String x:Key="S_ModeOnly2">2nd Only</sys:String>
+    <sys:String x:Key="S_ModeExtend">Extend</sys:String>
+    <sys:String x:Key="S_ModeClone">Duplicate</sys:String>
+    <sys:String x:Key="S_DashClickMonitorHint">Click any display to switch</sys:String>
+    <sys:String x:Key="S_DashQuickSection">Quick Controls</sys:String>
+    <sys:String x:Key="S_DashClipRecordTitle">Clipboard history capture</sys:String>
+    <sys:String x:Key="S_DashClipRecordDesc">Save copied text, images, and screenshots</sys:String>
+    <sys:String x:Key="S_DashTypingTitle">Auto-correct &amp; layout switch</sys:String>
+    <sys:String x:Key="S_DashTypingDesc">Fix typos and switch wrong keyboard layouts with click sound</sys:String>
+    <sys:String x:Key="S_DashQuickActionsTitle">Quick Actions</sys:String>
+    <sys:String x:Key="S_BtnPastePopup">Paste Picker</sys:String>
+    <sys:String x:Key="S_BtnClipHistory">Clipboard History</sys:String>
+    <sys:String x:Key="S_BtnShortcutsHotkeys">Shortcuts &amp; Hotkeys</sys:String>
+
+    <!-- MonitorsPage -->
+    <sys:String x:Key="S_MonTitle">Monitors</sys:String>
+    <sys:String x:Key="S_MonSubtitle">Switch between physical displays (1st Only / 2nd Only / Extend / Duplicate), move cursor &amp; windows, and create shortcuts.</sys:String>
+    <sys:String x:Key="S_MonModesHeader">Display mode (Win+P) &amp; all connected monitors</sys:String>
+    <sys:String x:Key="S_BtnTestOverlay">Test Overlay</sys:String>
+    <sys:String x:Key="S_BtnRefresh">Refresh</sys:String>
+    <sys:String x:Key="S_BtnToggle12Long">Toggle 1 ↔ 2</sys:String>
+    <sys:String x:Key="S_ModeOnly1Long">1st Screen Only</sys:String>
+    <sys:String x:Key="S_ModeOnly2Long">2nd Screen Only</sys:String>
+    <sys:String x:Key="S_MonHotkeysSection">Monitor &amp; display mode hotkeys</sys:String>
+    <sys:String x:Key="S_MonEnableHotkeys">Enable monitor hotkeys</sys:String>
+    <sys:String x:Key="S_MonEnableHotkeysDesc">Global shortcuts work over any application</sys:String>
+    <sys:String x:Key="S_MonHkToggle12">Toggle 1st ↔ 2nd screen</sys:String>
+    <sys:String x:Key="S_MonHkOnly1">1st screen only</sys:String>
+    <sys:String x:Key="S_MonHkOnly2">2nd screen only</sys:String>
+    <sys:String x:Key="S_MonHkExtend">Extend displays</sys:String>
+    <sys:String x:Key="S_MonHkClone">Duplicate displays</sys:String>
+    <sys:String x:Key="S_MonHkNext">Next monitor (cursor / switch)</sys:String>
+    <sys:String x:Key="S_MonHkPrev">Previous monitor (cursor / switch)</sys:String>
+    <sys:String x:Key="S_MonHkMoveNext">Move active window to next monitor</sys:String>
+    <sys:String x:Key="S_MonHkMovePrev">Move active window to previous monitor</sys:String>
+    <sys:String x:Key="S_MonHkJump">Direct jump by number (modifier + 1..9)</sys:String>
+    <sys:String x:Key="S_MonHkJumpDesc">Hold Shift as well to move the active window</sys:String>
+    <sys:String x:Key="S_MonBehaviorSection">Behavior &amp; Animations</sys:String>
+    <sys:String x:Key="S_MonCursorPos">Cursor placement on switch</sys:String>
+    <sys:String x:Key="S_MonCursorPosDesc">Where to place the mouse cursor on the target display</sys:String>
+    <sys:String x:Key="S_CursorRemember">Remember position per monitor</sys:String>
+    <sys:String x:Key="S_CursorCenter">Center of target monitor</sys:String>
+    <sys:String x:Key="S_CursorRelative">Proportional position</sys:String>
+    <sys:String x:Key="S_MonFocusWindow">Focus top window on monitor</sys:String>
+    <sys:String x:Key="S_MonFocusWindowDesc">Automatically focuses the window under cursor or topmost window</sys:String>
+    <sys:String x:Key="S_MonWrapAround">Wrap around monitors</sys:String>
+    <sys:String x:Key="S_MonWrapAroundDesc">Cycle from the last display back to the first (and vice versa)</sys:String>
+    <sys:String x:Key="S_MonShowOverlay">Show HUD indicator overlay</sys:String>
+    <sys:String x:Key="S_MonShowOverlayDesc">Smooth translucent badge when switching monitors</sys:String>
+    <sys:String x:Key="S_MonOverlayDuration">HUD display duration</sys:String>
+    <sys:String x:Key="S_MonShortcutsSection">Desktop &amp; Start Menu shortcuts (.lnk)</sys:String>
+    <sys:String x:Key="S_MonShortcutsHint">Shortcuts trigger actions in the running SMonitor instance instantly</sys:String>
+    <sys:String x:Key="S_BtnAllStartMenu">All to Start Menu</sys:String>
+    <sys:String x:Key="S_BtnAllDesktop">All to Desktop</sys:String>
+    <sys:String x:Key="S_BtnToDesktop">To Desktop</sys:String>
+
+    <!-- ClipboardPage -->
+    <sys:String x:Key="S_ClipTitle">Multi-Clipboard</sys:String>
+    <sys:String x:Key="S_ClipSubtitle">Stores copied text, images, and screenshots. Search works even on text inside images.</sys:String>
+    <sys:String x:Key="S_TabHistory">History</sys:String>
+    <sys:String x:Key="S_TabSettings">Settings</sys:String>
+    <sys:String x:Key="S_ClipSearchHint">Search text, source apps, and OCR text on images (works across layouts)…</sys:String>
+    <sys:String x:Key="S_FilterAll">All</sys:String>
+    <sys:String x:Key="S_FilterText">Text</sys:String>
+    <sys:String x:Key="S_FilterImages">Images</sys:String>
+    <sys:String x:Key="S_FilterScreenshots">Screenshots</sys:String>
+    <sys:String x:Key="S_FilterPinned">Pinned</sys:String>
+    <sys:String x:Key="S_ClipEmpty">Clipboard history is empty</sys:String>
+    <sys:String x:Key="S_ClipNoSelection">Select an item on the left to preview</sys:String>
+    <sys:String x:Key="S_BtnPin">Pin</sys:String>
+    <sys:String x:Key="S_BtnUnpin">Unpin</sys:String>
+    <sys:String x:Key="S_BtnDelete">Delete</sys:String>
+    <sys:String x:Key="S_BtnCopy">Copy</sys:String>
+    <sys:String x:Key="S_ClipOcrTitle">Recognized text from image (OCR)</sys:String>
+    <sys:String x:Key="S_BtnReOcr">Re-scan OCR</sys:String>
+    <sys:String x:Key="S_BtnCopyOcr">Copy OCR</sys:String>
+    <sys:String x:Key="S_BtnClearUnpinned">Clear unpinned</sys:String>
+    <sys:String x:Key="S_ClipCaptureSection">Capture &amp; OCR</sys:String>
+    <sys:String x:Key="S_ClipEnable">Enable multi-clipboard</sys:String>
+    <sys:String x:Key="S_ClipEnableDesc">Monitor clipboard changes in the background</sys:String>
+    <sys:String x:Key="S_ClipCaptureText">Save copied text</sys:String>
+    <sys:String x:Key="S_ClipCaptureImages">Save images &amp; screenshots</sys:String>
+    <sys:String x:Key="S_ClipCaptureFiles">Save copied file paths</sys:String>
+    <sys:String x:Key="S_ClipOcrEnable">Recognize text on images (Windows OCR)</sys:String>
+    <sys:String x:Key="S_BtnReindex">Re-index all</sys:String>
+    <sys:String x:Key="S_ClipPopupSection">Animated Paste Picker</sys:String>
+    <sys:String x:Key="S_ClipPasteMethod">Activation method on paste</sys:String>
+    <sys:String x:Key="S_ClipPasteMethodDesc">Quick Ctrl+V tap pastes normally; holding opens the animated picker</sys:String>
+    <sys:String x:Key="S_PasteHold">Hold Ctrl+V</sys:String>
+    <sys:String x:Key="S_PasteAlways">Always on Ctrl+V</sys:String>
+    <sys:String x:Key="S_PasteOff">Dedicated hotkey only</sys:String>
+    <sys:String x:Key="S_ClipHoldMs">Ctrl+V hold duration</sys:String>
+    <sys:String x:Key="S_ClipPopupHk">Paste picker hotkey</sys:String>
+    <sys:String x:Key="S_ClipHistoryHk">Full history hotkey</sys:String>
+    <sys:String x:Key="S_ClipPopupPos">Popup position</sys:String>
+    <sys:String x:Key="S_PosCaret">Near text caret</sys:String>
+    <sys:String x:Key="S_PosCursor">Near mouse cursor</sys:String>
+    <sys:String x:Key="S_PosCenter">Screen center</sys:String>
+    <sys:String x:Key="S_ClipPopupCount">Items shown in paste picker</sys:String>
+    <sys:String x:Key="S_ClipAutoClose">Auto-close on idle (0 = off)</sys:String>
+    <sys:String x:Key="S_ClipStorageSection">Retention &amp; Exclusions</sys:String>
+    <sys:String x:Key="S_ClipMaxItems">Max unpinned items</sys:String>
+    <sys:String x:Key="S_ClipMaxImgMb">Max image size</sys:String>
+    <sys:String x:Key="S_ClipRetentionDays">History retention period</sys:String>
+    <sys:String x:Key="S_ClipExcludedApps">Excluded apps (password managers, separated by ;)</sys:String>
+
+    <!-- TypingPage -->
+    <sys:String x:Key="S_TypTitle">Auto-Correct &amp; Layout</sys:String>
+    <sys:String x:Key="S_TypSubtitle">Automatically fixes words typed in the wrong layout (ghbdtn → привет), switches language with a click sound, and corrects typos.</sys:String>
+    <sys:String x:Key="S_TypEnable">Enable smart text correction</sys:String>
+    <sys:String x:Key="S_TypEnableDesc">Analyzes completed words after pressing Space</sys:String>
+    <sys:String x:Key="S_TypFixLayout">Fix wrong keyboard layout</sys:String>
+    <sys:String x:Key="S_TypFixLayoutDesc">Converts a word to the other language if found in its dictionary</sys:String>
+    <sys:String x:Key="S_TypSwitchLayout">Switch system keyboard layout after fixing</sys:String>
+    <sys:String x:Key="S_TypFixTypos">Fix common typos (transposed, extra, or missing letters)</sys:String>
+    <sys:String x:Key="S_TypAggMode">Typo correction mode</sys:String>
+    <sys:String x:Key="S_AggOff">Off (layout fix only)</sys:String>
+    <sys:String x:Key="S_AggConservative">Conservative (1 unambiguous edit)</sys:String>
+    <sys:String x:Key="S_AggNormal">Normal (up to 2 edits)</sys:String>
+    <sys:String x:Key="S_TypMinLen">Minimum word length for layout switch</sys:String>
+    <sys:String x:Key="S_TypUndoBs">Undo with Backspace</sys:String>
+    <sys:String x:Key="S_TypUndoBsDesc">Pressing Backspace right after a fix restores the original word and ignores it</sys:String>
+    <sys:String x:Key="S_TypSoundSection">Click Sound</sys:String>
+    <sys:String x:Key="S_TypSoundEnable">Play sound on correction and layout switch</sys:String>
+    <sys:String x:Key="S_TypSoundStyle">Sound style</sys:String>
+    <sys:String x:Key="S_SoundClick">Click</sys:String>
+    <sys:String x:Key="S_SoundTick">Short Tick</sys:String>
+    <sys:String x:Key="S_SoundPop">Soft Pop</sys:String>
+    <sys:String x:Key="S_BtnTest">Test</sys:String>
+    <sys:String x:Key="S_TypSoundVol">Sound volume</sys:String>
+    <sys:String x:Key="S_TypLangsSection">Languages &amp; Manual Hotkeys</sys:String>
+    <sys:String x:Key="S_TypLangRu">Russian (Русский)</sys:String>
+    <sys:String x:Key="S_TypLangEn">English</sys:String>
+    <sys:String x:Key="S_TypHkWord">Convert last word manually</sys:String>
+    <sys:String x:Key="S_TypHkLine">Convert entire typed line</sys:String>
+    <sys:String x:Key="S_TypSafetySection">Safety &amp; Exclusions</sys:String>
+    <sys:String x:Key="S_TypFullscreen">Disable in fullscreen games &amp; videos</sys:String>
+    <sys:String x:Key="S_TypFullscreenDesc">Password fields are also protected automatically via UI Automation</sys:String>
+    <sys:String x:Key="S_TypExcludedApps">Excluded apps (terminals, IDEs, games — separated by ;)</sys:String>
+    <sys:String x:Key="S_TypIgnoredWords">Ignored words (slang, terms — separated by ;)</sys:String>
+
+    <!-- UpdatesPage -->
+    <sys:String x:Key="S_UpdTitle">Updates</sys:String>
+    <sys:String x:Key="S_UpdSubtitle">Automatic app updates without manual links or complex setup.</sys:String>
+    <sys:String x:Key="S_UpdSettingsSection">Update Preferences</sys:String>
+    <sys:String x:Key="S_UpdAutoCheck">Check for updates automatically</sys:String>
+    <sys:String x:Key="S_UpdAutoCheckDesc">SMonitor checks for new releases in the background</sys:String>
+    <sys:String x:Key="S_UpdAutoDownload">Download updates in the background</sys:String>
+    <sys:String x:Key="S_UpdAutoDownloadDesc">Downloads only changed files and installs on restart</sys:String>
+    <sys:String x:Key="S_BtnCheckUpdates">Check for Updates</sys:String>
+
+    <!-- GeneralPage -->
+    <sys:String x:Key="S_GenTitle">General Settings</sys:String>
+    <sys:String x:Key="S_GenSubtitle">Interface language, Windows startup, appearance, transparency, and app data.</sys:String>
+    <sys:String x:Key="S_GenStartupSection">Startup &amp; Tray</sys:String>
+    <sys:String x:Key="S_GenAutostart">Launch SMonitor on Windows startup</sys:String>
+    <sys:String x:Key="S_GenAutostartDesc">Starts silently in the background tray</sys:String>
+    <sys:String x:Key="S_GenStartMin">Start minimized to tray</sys:String>
+    <sys:String x:Key="S_GenCloseToTray">Minimize to tray when closing window</sys:String>
+    <sys:String x:Key="S_GenAppearanceSection">Language &amp; Appearance</sys:String>
+    <sys:String x:Key="S_GenLanguage">Interface language</sys:String>
+    <sys:String x:Key="S_LangSystem">System (Windows)</sys:String>
+    <sys:String x:Key="S_LangRu">Русский</sys:String>
+    <sys:String x:Key="S_LangEn">English</sys:String>
+    <sys:String x:Key="S_GenTheme">Color theme</sys:String>
+    <sys:String x:Key="S_ThemeDark">Dark</sys:String>
+    <sys:String x:Key="S_ThemeLight">Light</sys:String>
+    <sys:String x:Key="S_ThemeSystem">System (Windows)</sys:String>
+    <sys:String x:Key="S_GenBackdrop">Window transparency effect</sys:String>
+    <sys:String x:Key="S_BackdropAcrylic">Acrylic (frosted glass)</sys:String>
+    <sys:String x:Key="S_BackdropMica">Mica (desktop tint)</sys:String>
+    <sys:String x:Key="S_BackdropNone">Solid (no transparency)</sys:String>
+    <sys:String x:Key="S_GenAnimations">Smooth window, tab, and popup animations</sys:String>
+    <sys:String x:Key="S_GenConflictTitle">Hotkey Conflict</sys:String>
+    <sys:String x:Key="S_GenDataSection">Data &amp; Diagnostics</sys:String>
+    <sys:String x:Key="S_GenDataTitle">Settings &amp; clipboard database</sys:String>
+    <sys:String x:Key="S_BtnOpenDataDir">Open Data Folder</sys:String>
+    <sys:String x:Key="S_BtnQuitApp">Quit SMonitor</sys:String>
+
+    <!-- PastePopupWindow & Overlay -->
+    <sys:String x:Key="S_PopupHistoryBtn">History →</sys:String>
+    <sys:String x:Key="S_PopupSearchHint">Search text and images…</sys:String>
+    <sys:String x:Key="S_PopupEmpty">Nothing found</sys:String>
+    <sys:String x:Key="S_PopupFooterHint">Enter — paste  •  1–9 — quick pick  •  Esc — close</sys:String>
+    <sys:String x:Key="S_OverlayPrimary">Primary</sys:String>
+
+</ResourceDictionary>

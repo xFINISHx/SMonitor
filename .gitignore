@@ -1,0 +1,16 @@
+# Build artifacts & local tools
+.tools/
+dist/
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+*.cache
+*.pdb
+
+# Temporary / logs / backups
+*.log
+*.tmp
+*.bak*
+.diag_*

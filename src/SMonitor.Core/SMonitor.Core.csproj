@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>SMonitor.Core</RootNamespace>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.*" />
+    <PackageReference Include="WeCantSpell.Hunspell" Version="7.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\dict\en_US.aff" LogicalName="dict.en_US.aff" />
+    <EmbeddedResource Include="Resources\dict\en_US.dic" LogicalName="dict.en_US.dic" />
+    <EmbeddedResource Include="Resources\dict\ru_RU.aff" LogicalName="dict.ru_RU.aff" />
+    <EmbeddedResource Include="Resources\dict\ru_RU.dic" LogicalName="dict.ru_RU.dic" />
+  </ItemGroup>
+
+</Project>
+

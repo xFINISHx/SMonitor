@@ -1,0 +1,211 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- MainWindow -->
+    <sys:String x:Key="S_BrandSubtitle">Рабочее пространство</sys:String>
+    <sys:String x:Key="S_NavDashboard">Обзор</sys:String>
+    <sys:String x:Key="S_NavMonitors">Мониторы</sys:String>
+    <sys:String x:Key="S_NavClipboard">Буфер обмена</sys:String>
+    <sys:String x:Key="S_NavTyping">Автокоррекция</sys:String>
+    <sys:String x:Key="S_NavUpdates">Обновления</sys:String>
+    <sys:String x:Key="S_NavGeneral">Настройки</sys:String>
+    <sys:String x:Key="S_StatusActive">Активно</sys:String>
+    <sys:String x:Key="S_BtnUpdateNow">Обновить</sys:String>
+
+    <!-- DashboardPage -->
+    <sys:String x:Key="S_DashTitle">Обзор</sys:String>
+    <sys:String x:Key="S_DashSubtitle">Быстрый доступ ко всем возможностям SMonitor: мониторы, мультибуфер обмена и умная раскладка.</sys:String>
+    <sys:String x:Key="S_StatMonitors">МОНИТОРЫ</sys:String>
+    <sys:String x:Key="S_StatClipboard">БУФЕР ОБМЕНА</sys:String>
+    <sys:String x:Key="S_StatTyping">АВТОКОРРЕКЦИЯ</sys:String>
+    <sys:String x:Key="S_DashMapSection">Подключённые мониторы и режимы (Win+P)</sys:String>
+    <sys:String x:Key="S_DashBtnToggle12">1 ↔ 2</sys:String>
+    <sys:String x:Key="S_ModeOnly1">Только 1-й</sys:String>
+    <sys:String x:Key="S_ModeOnly2">Только 2-й</sys:String>
+    <sys:String x:Key="S_ModeExtend">Расширить</sys:String>
+    <sys:String x:Key="S_ModeClone">Дублировать</sys:String>
+    <sys:String x:Key="S_DashClickMonitorHint">Кликните по экрану для переключения</sys:String>
+    <sys:String x:Key="S_DashQuickSection">Быстрое управление</sys:String>
+    <sys:String x:Key="S_DashClipRecordTitle">Запись истории буфера</sys:String>
+    <sys:String x:Key="S_DashClipRecordDesc">Сохранять копируемый текст, картинки и скриншоты</sys:String>
+    <sys:String x:Key="S_DashTypingTitle">Автокоррекция и раскладка</sys:String>
+    <sys:String x:Key="S_DashTypingDesc">Исправлять опечатки и переключать раскладку со звуком</sys:String>
+    <sys:String x:Key="S_DashQuickActionsTitle">Быстрые действия</sys:String>
+    <sys:String x:Key="S_BtnPastePopup">Меню вставки</sys:String>
+    <sys:String x:Key="S_BtnClipHistory">История буфера</sys:String>
+    <sys:String x:Key="S_BtnShortcutsHotkeys">Ярлыки и хоткеи</sys:String>
+
+    <!-- MonitorsPage -->
+    <sys:String x:Key="S_MonTitle">Мониторы</sys:String>
+    <sys:String x:Key="S_MonSubtitle">Переключение между физическими мониторами (Только 1-й / Только 2-й / Расширить / Дублировать), перенос курсора, окон и ярлыки.</sys:String>
+    <sys:String x:Key="S_MonModesHeader">Режим экранов (как Win+P) и все подключённые мониторы</sys:String>
+    <sys:String x:Key="S_BtnTestOverlay">Тест оверлея</sys:String>
+    <sys:String x:Key="S_BtnRefresh">Обновить</sys:String>
+    <sys:String x:Key="S_BtnToggle12Long">Переключить 1 ↔ 2</sys:String>
+    <sys:String x:Key="S_ModeOnly1Long">Только 1-й экран</sys:String>
+    <sys:String x:Key="S_ModeOnly2Long">Только 2-й экран</sys:String>
+    <sys:String x:Key="S_MonHotkeysSection">Горячие клавиши переключения мониторов и режимов</sys:String>
+    <sys:String x:Key="S_MonEnableHotkeys">Включить горячие клавиши мониторов</sys:String>
+    <sys:String x:Key="S_MonEnableHotkeysDesc">Глобальные комбинации работают поверх любых приложений</sys:String>
+    <sys:String x:Key="S_MonHkToggle12">Переключить 1-й ↔ 2-й экран</sys:String>
+    <sys:String x:Key="S_MonHkOnly1">Только 1-й экран</sys:String>
+    <sys:String x:Key="S_MonHkOnly2">Только 2-й экран</sys:String>
+    <sys:String x:Key="S_MonHkExtend">Расширить экраны</sys:String>
+    <sys:String x:Key="S_MonHkClone">Дублировать экраны</sys:String>
+    <sys:String x:Key="S_MonHkNext">Следующий монитор (курсор / переключение)</sys:String>
+    <sys:String x:Key="S_MonHkPrev">Предыдущий монитор (курсор / переключение)</sys:String>
+    <sys:String x:Key="S_MonHkMoveNext">Перенести активное окно на следующий</sys:String>
+    <sys:String x:Key="S_MonHkMovePrev">Перенести активное окно на предыдущий</sys:String>
+    <sys:String x:Key="S_MonHkJump">Прямой переход по номеру (модификатор + 1..9)</sys:String>
+    <sys:String x:Key="S_MonHkJumpDesc">С Shift — перенос активного окна на выбранный экран</sys:String>
+    <sys:String x:Key="S_MonBehaviorSection">Поведение и анимация</sys:String>
+    <sys:String x:Key="S_MonCursorPos">Позиция курсора при переключении</sys:String>
+    <sys:String x:Key="S_MonCursorPosDesc">Куда переместить мышь на другом мониторе</sys:String>
+    <sys:String x:Key="S_CursorRemember">Запоминать позицию на экране</sys:String>
+    <sys:String x:Key="S_CursorCenter">Центр целевого экрана</sys:String>
+    <sys:String x:Key="S_CursorRelative">Пропорциональная позиция</sys:String>
+    <sys:String x:Key="S_MonFocusWindow">Активировать верхнее окно на экране</sys:String>
+    <sys:String x:Key="S_MonFocusWindowDesc">Автоматически передаёт фокус окну под курсором или верхнему окну монитора</sys:String>
+    <sys:String x:Key="S_MonWrapAround">Циклическое переключение</sys:String>
+    <sys:String x:Key="S_MonWrapAroundDesc">После последнего экрана переходить на первый (и наоборот)</sys:String>
+    <sys:String x:Key="S_MonShowOverlay">Показывать экранный HUD-индикатор</sys:String>
+    <sys:String x:Key="S_MonShowOverlayDesc">Плавная прозрачная подсказка при смене монитора</sys:String>
+    <sys:String x:Key="S_MonOverlayDuration">Длительность показа HUD</sys:String>
+    <sys:String x:Key="S_MonShortcutsSection">Ярлыки (.lnk) для быстрого запуска</sys:String>
+    <sys:String x:Key="S_MonShortcutsHint">Ярлыки отправляют команду в уже запущенный SMonitor (мгновенно, без повторного старта)</sys:String>
+    <sys:String x:Key="S_BtnAllStartMenu">Все в Пуск</sys:String>
+    <sys:String x:Key="S_BtnAllDesktop">Все на Рабочий стол</sys:String>
+    <sys:String x:Key="S_BtnToDesktop">На Рабочий стол</sys:String>
+
+    <!-- ClipboardPage -->
+    <sys:String x:Key="S_ClipTitle">Мультибуфер обмена</sys:String>
+    <sys:String x:Key="S_ClipSubtitle">Хранит текст, картинки и скриншоты. Поиск ищет и по распознанному тексту с изображений.</sys:String>
+    <sys:String x:Key="S_TabHistory">История</sys:String>
+    <sys:String x:Key="S_TabSettings">Настройки</sys:String>
+    <sys:String x:Key="S_ClipSearchHint">Поиск по тексту, приложениям и тексту на картинках (работает даже в другой раскладке)…</sys:String>
+    <sys:String x:Key="S_FilterAll">Все</sys:String>
+    <sys:String x:Key="S_FilterText">Текст</sys:String>
+    <sys:String x:Key="S_FilterImages">Картинки</sys:String>
+    <sys:String x:Key="S_FilterScreenshots">Скриншоты</sys:String>
+    <sys:String x:Key="S_FilterPinned">Закреплённые</sys:String>
+    <sys:String x:Key="S_ClipEmpty">История пока пуста</sys:String>
+    <sys:String x:Key="S_ClipNoSelection">Выберите запись слева для просмотра</sys:String>
+    <sys:String x:Key="S_BtnPin">Закрепить</sys:String>
+    <sys:String x:Key="S_BtnUnpin">Открепить</sys:String>
+    <sys:String x:Key="S_BtnDelete">Удалить</sys:String>
+    <sys:String x:Key="S_BtnCopy">Копировать</sys:String>
+    <sys:String x:Key="S_ClipOcrTitle">Распознанный текст с картинки (OCR)</sys:String>
+    <sys:String x:Key="S_BtnReOcr">Распознать заново</sys:String>
+    <sys:String x:Key="S_BtnCopyOcr">Копировать OCR</sys:String>
+    <sys:String x:Key="S_BtnClearUnpinned">Очистить незакреплённые</sys:String>
+    <sys:String x:Key="S_ClipCaptureSection">Захват и OCR</sys:String>
+    <sys:String x:Key="S_ClipEnable">Включить мультибуфер обмена</sys:String>
+    <sys:String x:Key="S_ClipEnableDesc">Отслеживать копирование в фоне</sys:String>
+    <sys:String x:Key="S_ClipCaptureText">Сохранять скопированный текст</sys:String>
+    <sys:String x:Key="S_ClipCaptureImages">Сохранять картинки и скриншоты</sys:String>
+    <sys:String x:Key="S_ClipCaptureFiles">Сохранять пути скопированных файлов</sys:String>
+    <sys:String x:Key="S_ClipOcrEnable">Распознавание текста на картинках (Windows OCR)</sys:String>
+    <sys:String x:Key="S_BtnReindex">Проиндексировать</sys:String>
+    <sys:String x:Key="S_ClipPopupSection">Анимированное меню вставки</sys:String>
+    <sys:String x:Key="S_ClipPasteMethod">Способ вызова при вставке</sys:String>
+    <sys:String x:Key="S_ClipPasteMethodDesc">Быстрое нажатие Ctrl+V вставляет как обычно, удержание открывает меню</sys:String>
+    <sys:String x:Key="S_PasteHold">Удержание Ctrl+V</sys:String>
+    <sys:String x:Key="S_PasteAlways">Всегда при Ctrl+V</sys:String>
+    <sys:String x:Key="S_PasteOff">Только отдельный хоткей</sys:String>
+    <sys:String x:Key="S_ClipHoldMs">Время удержания Ctrl+V</sys:String>
+    <sys:String x:Key="S_ClipPopupHk">Горячая клавиша меню вставки</sys:String>
+    <sys:String x:Key="S_ClipHistoryHk">Горячая клавиша полной истории</sys:String>
+    <sys:String x:Key="S_ClipPopupPos">Позиция всплывающего меню</sys:String>
+    <sys:String x:Key="S_PosCaret">У курсора ввода текста</sys:String>
+    <sys:String x:Key="S_PosCursor">Рядом с мышью</sys:String>
+    <sys:String x:Key="S_PosCenter">По центру экрана</sys:String>
+    <sys:String x:Key="S_ClipPopupCount">Количество записей в окне выбора</sys:String>
+    <sys:String x:Key="S_ClipAutoClose">Автозакрытие бездействия (0 = выкл)</sys:String>
+    <sys:String x:Key="S_ClipStorageSection">Хранение и исключения</sys:String>
+    <sys:String x:Key="S_ClipMaxItems">Максимум незакреплённых записей</sys:String>
+    <sys:String x:Key="S_ClipMaxImgMb">Лимит размера одного изображения</sys:String>
+    <sys:String x:Key="S_ClipRetentionDays">Срок хранения истории</sys:String>
+    <sys:String x:Key="S_ClipExcludedApps">Исключённые приложения (менеджеры паролей, через ;)</sys:String>
+
+    <!-- TypingPage -->
+    <sys:String x:Key="S_TypTitle">Автокоррекция и раскладка</sys:String>
+    <sys:String x:Key="S_TypSubtitle">Автоматически исправляет слова, набранные не в той раскладке (ghbdtn → привет), переключает язык со звуком щелчка и чинит опечатки.</sys:String>
+    <sys:String x:Key="S_TypEnable">Включить умную коррекцию текста</sys:String>
+    <sys:String x:Key="S_TypEnableDesc">Анализирует слово после нажатия пробела</sys:String>
+    <sys:String x:Key="S_TypFixLayout">Исправлять неправильную раскладку</sys:String>
+    <sys:String x:Key="S_TypFixLayoutDesc">Переводит слово на другой язык, если оно там существует в словаре</sys:String>
+    <sys:String x:Key="S_TypSwitchLayout">Переключать системную раскладку на нужную после исправления</sys:String>
+    <sys:String x:Key="S_TypFixTypos">Исправлять случайные опечатки (те же буквы, лишняя/пропущенная)</sys:String>
+    <sys:String x:Key="S_TypAggMode">Режим исправления опечаток</sys:String>
+    <sys:String x:Key="S_AggOff">Выключено (только раскладка)</sys:String>
+    <sys:String x:Key="S_AggConservative">Осторожный (1 однозначная правка)</sys:String>
+    <sys:String x:Key="S_AggNormal">Обычный (до 2 правок)</sys:String>
+    <sys:String x:Key="S_TypMinLen">Минимальная длина слова для смены раскладки</sys:String>
+    <sys:String x:Key="S_TypUndoBs">Отмена по Backspace</sys:String>
+    <sys:String x:Key="S_TypUndoBsDesc">Backspace сразу после автозамены возвращает исходное слово и добавляет его в исключения</sys:String>
+    <sys:String x:Key="S_TypSoundSection">Звук щелчка</sys:String>
+    <sys:String x:Key="S_TypSoundEnable">Проигрывать звук при исправлении и смене раскладки</sys:String>
+    <sys:String x:Key="S_TypSoundStyle">Стиль звукового сигнала</sys:String>
+    <sys:String x:Key="S_SoundClick">Щелчок (Click)</sys:String>
+    <sys:String x:Key="S_SoundTick">Короткий тик (Tick)</sys:String>
+    <sys:String x:Key="S_SoundPop">Мягкий поп (Pop)</sys:String>
+    <sys:String x:Key="S_BtnTest">Проверить</sys:String>
+    <sys:String x:Key="S_TypSoundVol">Громкость звука</sys:String>
+    <sys:String x:Key="S_TypLangsSection">Языки и ручные клавиши</sys:String>
+    <sys:String x:Key="S_TypLangRu">Русский язык</sys:String>
+    <sys:String x:Key="S_TypLangEn">English (Английский)</sys:String>
+    <sys:String x:Key="S_TypHkWord">Принудительно перевести последнее слово</sys:String>
+    <sys:String x:Key="S_TypHkLine">Перевести всю набранную строку</sys:String>
+    <sys:String x:Key="S_TypSafetySection">Безопасность и исключения</sys:String>
+    <sys:String x:Key="S_TypFullscreen">Отключать в полноэкранных играх и видео</sys:String>
+    <sys:String x:Key="S_TypFullscreenDesc">Пароли также автоматически защищены через UI Automation</sys:String>
+    <sys:String x:Key="S_TypExcludedApps">Исключённые приложения (терминалы, IDE, игры — через ;)</sys:String>
+    <sys:String x:Key="S_TypIgnoredWords">Игнорируемые слова (сленг, термины — через ;)</sys:String>
+
+    <!-- UpdatesPage -->
+    <sys:String x:Key="S_UpdTitle">Обновления</sys:String>
+    <sys:String x:Key="S_UpdSubtitle">Автоматическое получение новых версий приложения без лишних настроек и ссылок.</sys:String>
+    <sys:String x:Key="S_UpdSettingsSection">Параметры обновления</sys:String>
+    <sys:String x:Key="S_UpdAutoCheck">Проверять обновления автоматически</sys:String>
+    <sys:String x:Key="S_UpdAutoCheckDesc">SMonitor сам проверит выход новой версии в фоне</sys:String>
+    <sys:String x:Key="S_UpdAutoDownload">Скачивать обновления автоматически в фоне</sys:String>
+    <sys:String x:Key="S_UpdAutoDownloadDesc">Загружает только изменившиеся файлы и устанавливает при перезапуске</sys:String>
+    <sys:String x:Key="S_BtnCheckUpdates">Проверить обновления</sys:String>
+
+    <!-- GeneralPage -->
+    <sys:String x:Key="S_GenTitle">Общие настройки</sys:String>
+    <sys:String x:Key="S_GenSubtitle">Язык интерфейса, автозапуск с Windows, внешний вид, прозрачности и данные.</sys:String>
+    <sys:String x:Key="S_GenStartupSection">Запуск и трей</sys:String>
+    <sys:String x:Key="S_GenAutostart">Запускать SMonitor при входе в Windows</sys:String>
+    <sys:String x:Key="S_GenAutostartDesc">Стартует в фоне без лишних окон</sys:String>
+    <sys:String x:Key="S_GenStartMin">Сворачивать в трей при обычном запуске</sys:String>
+    <sys:String x:Key="S_GenCloseToTray">Сворачивать в трей при нажатии на крестик</sys:String>
+    <sys:String x:Key="S_GenAppearanceSection">Язык и внешний вид</sys:String>
+    <sys:String x:Key="S_GenLanguage">Язык интерфейса</sys:String>
+    <sys:String x:Key="S_LangSystem">Как в Windows</sys:String>
+    <sys:String x:Key="S_LangRu">Русский</sys:String>
+    <sys:String x:Key="S_LangEn">English</sys:String>
+    <sys:String x:Key="S_GenTheme">Тема оформления</sys:String>
+    <sys:String x:Key="S_ThemeDark">Тёмная</sys:String>
+    <sys:String x:Key="S_ThemeLight">Светлая</sys:String>
+    <sys:String x:Key="S_ThemeSystem">Как в Windows</sys:String>
+    <sys:String x:Key="S_GenBackdrop">Эффект прозрачности окна</sys:String>
+    <sys:String x:Key="S_BackdropAcrylic">Acrylic (матовое стекло)</sys:String>
+    <sys:String x:Key="S_BackdropMica">Mica (фон рабочего стола)</sys:String>
+    <sys:String x:Key="S_BackdropNone">Без прозрачности</sys:String>
+    <sys:String x:Key="S_GenAnimations">Плавные анимации окон, вкладок и подсказок</sys:String>
+    <sys:String x:Key="S_GenConflictTitle">Конфликт горячих клавиш</sys:String>
+    <sys:String x:Key="S_GenDataSection">Данные и диагностика</sys:String>
+    <sys:String x:Key="S_GenDataTitle">Настройки и история буфера</sys:String>
+    <sys:String x:Key="S_BtnOpenDataDir">Открыть папку данных</sys:String>
+    <sys:String x:Key="S_BtnQuitApp">Выход из программы</sys:String>
+
+    <!-- PastePopupWindow & Overlay -->
+    <sys:String x:Key="S_PopupHistoryBtn">История →</sys:String>
+    <sys:String x:Key="S_PopupSearchHint">Поиск по тексту и картинкам…</sys:String>
+    <sys:String x:Key="S_PopupEmpty">Ничего не найдено</sys:String>
+    <sys:String x:Key="S_PopupFooterHint">Enter — вставить  •  1–9 — быстрый выбор  •  Esc — закрыть</sys:String>
+    <sys:String x:Key="S_OverlayPrimary">Основной</sys:String>
+
+</ResourceDictionary>

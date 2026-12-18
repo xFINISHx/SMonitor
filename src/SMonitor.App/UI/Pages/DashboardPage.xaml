@@ -1,0 +1,96 @@
+<UserControl x:Class="SMonitor.App.UI.Pages.DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,10,16">
+            <TextBlock Text="{DynamicResource S_DashTitle}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{DynamicResource S_DashSubtitle}" Style="{StaticResource PageSubtitle}" />
+
+            <!-- Top stat cards -->
+            <UniformGrid Columns="3" Margin="0,0,0,12">
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource S_StatMonitors}" FontSize="11" FontWeight="SemiBold" Opacity="0.55" />
+                        <TextBlock x:Name="MonitorsCountText" Text="1 / 2" FontSize="22" FontWeight="Bold" Margin="0,4,0,2" />
+                        <TextBlock x:Name="MonitorsDetailText" Text="" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Margin="3,0,3,0">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource S_StatClipboard}" FontSize="11" FontWeight="SemiBold" Opacity="0.55" />
+                        <TextBlock x:Name="ClipCountText" Text="0" FontSize="22" FontWeight="Bold" Margin="0,4,0,2" />
+                        <TextBlock x:Name="ClipOcrText" Text="" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardBorder}" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource S_StatTyping}" FontSize="11" FontWeight="SemiBold" Opacity="0.55" />
+                        <TextBlock x:Name="TypingCountText" Text="0" FontSize="22" FontWeight="Bold" Margin="0,4,0,2" />
+                        <TextBlock x:Name="TypingDetailText" Text="" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Interactive Monitor Switcher Card -->
+            <TextBlock Text="{DynamicResource S_DashMapSection}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <ui:Button Content="{DynamicResource S_DashBtnToggle12}" Appearance="Primary" Margin="0,0,6,0" Click="OnToggleDisplay" />
+                            <ui:Button x:Name="BtnModeInternal" Content="{DynamicResource S_ModeOnly1}" Appearance="Secondary" Margin="0,0,4,0" Tag="internal" Click="OnModeClick" />
+                            <ui:Button x:Name="BtnModeExternal" Content="{DynamicResource S_ModeOnly2}" Appearance="Secondary" Margin="0,0,4,0" Tag="external" Click="OnModeClick" />
+                            <ui:Button x:Name="BtnModeExtend" Content="{DynamicResource S_ModeExtend}" Appearance="Secondary" Margin="0,0,4,0" Tag="extend" Click="OnModeClick" />
+                            <ui:Button x:Name="BtnModeClone" Content="{DynamicResource S_ModeClone}" Appearance="Secondary" Tag="clone" Click="OnModeClick" />
+                        </StackPanel>
+                        <TextBlock Text="{DynamicResource S_DashClickMonitorHint}"
+                                   VerticalAlignment="Center" Style="{StaticResource Hint}" />
+                    </DockPanel>
+                    <UniformGrid x:Name="DisplaysGrid" Rows="1" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Quick controls -->
+            <TextBlock Text="{DynamicResource S_DashQuickSection}" Style="{StaticResource SectionTitle}" />
+            <UniformGrid Columns="2">
+                <Border Style="{StaticResource CardBorder}" Margin="0,0,6,6">
+                    <DockPanel>
+                        <ui:ToggleSwitch x:Name="ClipActiveToggle" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                         Checked="OnClipToggle" Unchecked="OnClipToggle" />
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{DynamicResource S_DashClipRecordTitle}" FontSize="14" FontWeight="Medium" />
+                            <TextBlock Text="{DynamicResource S_DashClipRecordDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorder}" Margin="6,0,0,6">
+                    <DockPanel>
+                        <ui:ToggleSwitch x:Name="TypingActiveToggle" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                         Checked="OnTypingToggle" Unchecked="OnTypingToggle" />
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{DynamicResource S_DashTypingTitle}" FontSize="14" FontWeight="Medium" />
+                            <TextBlock Text="{DynamicResource S_DashTypingDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Shortcuts / Actions -->
+            <Border Style="{StaticResource CardBorder}" Margin="0,6,0,0">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <ui:Button Content="{DynamicResource S_BtnPastePopup}" Appearance="Secondary" Margin="0,0,8,0" Click="OnOpenPopup" />
+                        <ui:Button Content="{DynamicResource S_BtnClipHistory}" Appearance="Secondary" Margin="0,0,8,0" Click="OnOpenHistory" />
+                        <ui:Button Content="{DynamicResource S_BtnShortcutsHotkeys}" Appearance="Primary" Click="OnOpenMonitors" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource S_DashQuickActionsTitle}" FontSize="14" FontWeight="Medium" />
+                        <TextBlock x:Name="HotkeysHintText" Text="" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

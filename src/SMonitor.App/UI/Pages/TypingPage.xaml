@@ -1,0 +1,144 @@
+<UserControl x:Class="SMonitor.App.UI.Pages.TypingPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:ctrl="clr-namespace:SMonitor.App.UI.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,10,20">
+            <DockPanel>
+                <Border DockPanel.Dock="Right" Padding="12,6" CornerRadius="14" VerticalAlignment="Center"
+                        Background="{DynamicResource ControlFillColorDefaultBrush}">
+                    <TextBlock x:Name="StatsBadge" Text="" FontSize="12" FontWeight="Medium" />
+                </Border>
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource S_TypTitle}" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{DynamicResource S_TypSubtitle}" Style="{StaticResource PageSubtitle}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypEnable}" FontSize="14" FontWeight="Medium" />
+                            <TextBlock Text="{DynamicResource S_TypEnableDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixLayout, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypFixLayout}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypFixLayoutDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding SwitchLayout, Mode=TwoWay}" />
+                        <TextBlock Text="{DynamicResource S_TypSwitchLayout}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixTypos, Mode=TwoWay}" />
+                        <TextBlock Text="{DynamicResource S_TypFixTypos}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ComboBox x:Name="AggBox" DockPanel.Dock="Right" Width="220" SelectionChanged="OnAggChanged">
+                            <ComboBoxItem Content="{DynamicResource S_AggOff}" Tag="Off" />
+                            <ComboBoxItem Content="{DynamicResource S_AggConservative}" Tag="Conservative" />
+                            <ComboBoxItem Content="{DynamicResource S_AggNormal}" Tag="Normal" />
+                        </ComboBox>
+                        <TextBlock Text="{DynamicResource S_TypAggMode}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <TextBlock x:Name="MinWordText" DockPanel.Dock="Right" Width="62" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider Minimum="2" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True" DockPanel.Dock="Right" Width="170" Margin="12,0" Value="{Binding MinWordLength, Mode=TwoWay}" ValueChanged="OnMinLenChanged" />
+                        <TextBlock Text="{DynamicResource S_TypMinLen}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6,0,0">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding UndoWithBackspace, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypUndoBs}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypUndoBsDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{DynamicResource S_TypSoundSection}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Sound, Mode=TwoWay}" />
+                        <TextBlock Text="{DynamicResource S_TypSoundEnable}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <ComboBox x:Name="SoundStyleBox" Width="160" Margin="0,0,8,0" SelectionChanged="OnSoundStyleChanged">
+                                <ComboBoxItem Content="{DynamicResource S_SoundClick}" Tag="Click" />
+                                <ComboBoxItem Content="{DynamicResource S_SoundTick}" Tag="Tick" />
+                                <ComboBoxItem Content="{DynamicResource S_SoundPop}" Tag="Pop" />
+                            </ComboBox>
+                            <ui:Button Content="{DynamicResource S_BtnTest}" Appearance="Secondary" Click="OnTestSound" />
+                        </StackPanel>
+                        <TextBlock Text="{DynamicResource S_TypSoundStyle}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6,0,0">
+                        <TextBlock DockPanel.Dock="Right" Width="56" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding SoundVolume, StringFormat={}{0}%}" />
+                        <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" DockPanel.Dock="Right" Width="170" Margin="12,0" Value="{Binding SoundVolume, Mode=TwoWay}" />
+                        <TextBlock Text="{DynamicResource S_TypSoundVol}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{DynamicResource S_TypLangsSection}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Russian, Mode=TwoWay}" />
+                        <TextBlock Text="{DynamicResource S_TypLangRu}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DockPanel Margin="0,4,0,8">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding English, Mode=TwoWay}" />
+                        <TextBlock Text="{DynamicResource S_TypLangEn}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock x:Name="LayoutStatusText" Text="" Style="{StaticResource Hint}" Margin="0,0,0,10" />
+
+                    <DockPanel Margin="0,4">
+                        <ctrl:HotkeyBox DockPanel.Dock="Right" HotkeyText="{Binding ConvertWordHotkey, Mode=TwoWay}" />
+                        <TextBlock Text="{DynamicResource S_TypHkWord}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DockPanel Margin="0,6,0,0">
+                        <ctrl:HotkeyBox DockPanel.Dock="Right" HotkeyText="{Binding ConvertLineHotkey, Mode=TwoWay}" />
+                        <TextBlock Text="{DynamicResource S_TypHkLine}" FontSize="13.5" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{DynamicResource S_TypSafetySection}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding DisableInFullscreen, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypFullscreen}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypFullscreenDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <TextBlock Text="{DynamicResource S_TypExcludedApps}" FontSize="13" Margin="0,0,0,4" />
+                    <TextBox Text="{Binding ExcludedApps, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+                    <TextBlock Text="{DynamicResource S_TypIgnoredWords}" FontSize="13" Margin="0,0,0,4" />
+                    <TextBox Text="{Binding IgnoredWords, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
