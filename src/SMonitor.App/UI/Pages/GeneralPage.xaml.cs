@@ -27,7 +27,9 @@ public partial class GeneralPage : UserControl, IRefreshablePage
         var g = _svc.Settings.Current.General;
         SelectComboTag(LanguageBox, g.Language.ToString());
         SelectComboTag(ThemeBox, g.Theme.ToString());
-        SelectComboTag(BackdropBox, g.Backdrop.ToString());
+        SelectComboTag(BackdropBox, (g.Backdrop == BackdropMode.None ? BackdropMode.Acrylic : g.Backdrop).ToString());
+        TransparencyToggle.IsChecked = g.Transparency;
+        UpdateBackdropRowState(g.Transparency);
         _binding = false;
 
         DataDirHint.Text = SettingsService.DefaultDataDir;
@@ -73,6 +75,21 @@ public partial class GeneralPage : UserControl, IRefreshablePage
             _svc.Settings.Current.General.Theme = t;
             _svc.ApplyAppearance(force: true);
         }
+    }
+
+    private void UpdateBackdropRowState(bool enabled)
+    {
+        BackdropRow.IsEnabled = enabled;
+        BackdropRow.Opacity = enabled ? 1.0 : 0.45;
+    }
+
+    private void OnTransparencyToggled(object sender, RoutedEventArgs e)
+    {
+        if (_binding || !IsLoaded) return;
+        bool on = TransparencyToggle.IsChecked == true;
+        _svc.Settings.Current.General.Transparency = on;
+        UpdateBackdropRowState(on);
+        _svc.ApplyAppearance(force: true);
     }
 
     private void OnBackdropChanged(object sender, SelectionChangedEventArgs e)

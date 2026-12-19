@@ -55,6 +55,18 @@ public partial class UpdatesPage : UserControl, IRefreshablePage
         _win.RefreshUpdateBadge();
     }
 
+    private void OnWhatsNewClick(object sender, RoutedEventArgs e)
+    {
+        var g = _svc.Settings.Current.General;
+        var ver = UpdateService.CurrentVersion;
+        InfoDialogWindow.ShowWhatsNew(
+            _win,
+            ver,
+            AppInfo.GetWhatsNew(ver, _svc.Settings.Current.Updates),
+            _svc.ResolveTheme(g.Theme),
+            g.Animations);
+    }
+
     private async void OnPrimaryActionClick(object sender, RoutedEventArgs e)
     {
         var u = _svc.Updates;

@@ -9,6 +9,7 @@ using SMonitor.App.Services;
 using SMonitor.App.UI.Helpers;
 using SMonitor.Core.Monitors;
 using SMonitor.Core.Native;
+using SMonitor.Core.Settings;
 
 namespace SMonitor.App.UI;
 
@@ -22,7 +23,7 @@ public partial class MonitorOverlayWindow : Window
     {
         _svc = svc;
         InitializeComponent();
-        ApplyTheme(true);
+        ApplyTheme(ThemeMode.Dark, true);
 
         _hideTimer = new DispatcherTimer();
         _hideTimer.Tick += (_, _) => { _hideTimer.Stop(); FadeOut(); };
@@ -37,10 +38,32 @@ public partial class MonitorOverlayWindow : Window
             ex | Win32.WS_EX_TRANSPARENT | Win32.WS_EX_NOACTIVATE | Win32.WS_EX_TOOLWINDOW);
     }
 
-    public void ApplyTheme(bool isDark)
+    public void ApplyTheme(ThemeMode resolved, bool isDark)
     {
         _isDark = isDark;
-        if (isDark)
+        if (resolved == ThemeMode.Ios)
+        {
+            RootCard.Background = new SolidColorBrush(Color.FromArgb(236, 247, 247, 250));
+            RootCard.BorderBrush = new SolidColorBrush(Color.FromArgb(45, 0, 122, 255));
+            TitleText.Foreground = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1E));
+            DetailText.Foreground = new SolidColorBrush(Color.FromRgb(0x52, 0x52, 0x5B));
+            PrimaryPill.Background = new SolidColorBrush(Color.FromArgb(28, 0, 122, 255));
+            PrimaryPillText.Foreground = new SolidColorBrush(Color.FromRgb(0x00, 0x7A, 0xFF));
+        }
+        else if (resolved == ThemeMode.VistaGlass)
+        {
+            var grad = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+            grad.GradientStops.Add(new GradientStop(Color.FromArgb(238, 0xD4, 0xEC, 0xFF), 0.0));
+            grad.GradientStops.Add(new GradientStop(Color.FromArgb(238, 0xD8, 0xF5, 0xF1), 0.5));
+            grad.GradientStops.Add(new GradientStop(Color.FromArgb(238, 0xE5, 0xE8, 0xFF), 1.0));
+            RootCard.Background = grad;
+            RootCard.BorderBrush = new SolidColorBrush(Color.FromArgb(215, 255, 255, 255));
+            TitleText.Foreground = new SolidColorBrush(Color.FromRgb(0x12, 0x26, 0x3A));
+            DetailText.Foreground = new SolidColorBrush(Color.FromRgb(0x3B, 0x55, 0x6E));
+            PrimaryPill.Background = new SolidColorBrush(Color.FromArgb(42, 2, 132, 199));
+            PrimaryPillText.Foreground = new SolidColorBrush(Color.FromRgb(0x03, 0x69, 0xA1));
+        }
+        else if (isDark)
         {
             RootCard.Background = new SolidColorBrush(Color.FromArgb(232, 24, 24, 30));
             RootCard.BorderBrush = new SolidColorBrush(Color.FromArgb(65, 255, 255, 255));

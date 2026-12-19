@@ -6,7 +6,7 @@ public enum CursorMode { Remember, Center, KeepRelative }
 public enum PasteMode { Off, Hold, Always }
 public enum PopupPosition { Caret, Cursor, ScreenCenter }
 public enum Aggressiveness { Off, Conservative, Normal }
-public enum ThemeMode { Dark, Light, System }
+public enum ThemeMode { Dark, Light, System, Ios, VistaGlass }
 public enum BackdropMode { Acrylic, Mica, None }
 public enum SoundStyle { Click, Tick, Pop }
 public enum AppLanguage { System, Ru, En }
@@ -19,8 +19,11 @@ public sealed partial class GeneralSettings : ObservableObject
     [ObservableProperty] private AppLanguage language = AppLanguage.System;
     [ObservableProperty] private ThemeMode theme = ThemeMode.Dark;
     [ObservableProperty] private BackdropMode backdrop = BackdropMode.Acrylic;
+    [ObservableProperty] private bool transparency = true;
     [ObservableProperty] private bool animations = true;
     [ObservableProperty] private bool firstRunShown;
+    [ObservableProperty] private bool welcomeShown;
+    [ObservableProperty] private string lastSeenVersion = "";
 }
 
 public sealed partial class MonitorSettings : ObservableObject
@@ -94,6 +97,8 @@ public sealed partial class UpdateSettings : ObservableObject
     [ObservableProperty] private bool autoDownload = true;
     [ObservableProperty] private int intervalHours = 6;
     [ObservableProperty] private bool includePrerelease;
+    [ObservableProperty] private string pendingReleaseNotesVersion = "";
+    [ObservableProperty] private string pendingReleaseNotes = "";
 }
 
 public sealed class AppSettings

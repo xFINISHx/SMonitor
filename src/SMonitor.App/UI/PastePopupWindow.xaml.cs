@@ -67,7 +67,7 @@ public partial class PastePopupWindow : Window
     {
         _svc = svc;
         InitializeComponent();
-        ApplyTheme(true);
+        ApplyTheme(ThemeMode.Dark, true);
 
         _autoClose = new DispatcherTimer();
         _autoClose.Tick += (_, _) => ClosePopup();
@@ -80,9 +80,35 @@ public partial class PastePopupWindow : Window
         PreviewKeyDown += OnWindowPreviewKeyDown;
     }
 
-    public void ApplyTheme(bool isDark)
+    public void ApplyTheme(ThemeMode resolved, bool isDark)
     {
-        if (isDark)
+        if (resolved == ThemeMode.Ios)
+        {
+            RootCard.Background = new SolidColorBrush(Color.FromArgb(240, 247, 247, 250));
+            RootCard.BorderBrush = new SolidColorBrush(Color.FromArgb(40, 0, 122, 255));
+            HeaderBar.BorderBrush = new SolidColorBrush(Color.FromArgb(24, 0, 0, 0));
+            FooterBar.BorderBrush = new SolidColorBrush(Color.FromArgb(20, 0, 0, 0));
+            var iosText = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1E));
+            Foreground = iosText;
+            SearchBox.Foreground = iosText;
+            SearchBox.CaretBrush = new SolidColorBrush(Color.FromRgb(0x00, 0x7A, 0xFF));
+        }
+        else if (resolved == ThemeMode.VistaGlass)
+        {
+            var grad = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+            grad.GradientStops.Add(new GradientStop(Color.FromArgb(242, 0xD4, 0xEC, 0xFF), 0.0));
+            grad.GradientStops.Add(new GradientStop(Color.FromArgb(242, 0xD8, 0xF5, 0xF1), 0.5));
+            grad.GradientStops.Add(new GradientStop(Color.FromArgb(242, 0xE5, 0xE8, 0xFF), 1.0));
+            RootCard.Background = grad;
+            RootCard.BorderBrush = new SolidColorBrush(Color.FromArgb(215, 255, 255, 255));
+            HeaderBar.BorderBrush = new SolidColorBrush(Color.FromArgb(140, 255, 255, 255));
+            FooterBar.BorderBrush = new SolidColorBrush(Color.FromArgb(120, 255, 255, 255));
+            var vistaText = new SolidColorBrush(Color.FromRgb(0x12, 0x26, 0x3A));
+            Foreground = vistaText;
+            SearchBox.Foreground = vistaText;
+            SearchBox.CaretBrush = new SolidColorBrush(Color.FromRgb(0x02, 0x84, 0xC7));
+        }
+        else if (isDark)
         {
             RootCard.Background = new SolidColorBrush(Color.FromArgb(242, 26, 26, 33));
             RootCard.BorderBrush = new SolidColorBrush(Color.FromArgb(65, 255, 255, 255));

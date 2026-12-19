@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Media;
 using Microsoft.Win32;
 using SMonitor.App.UI;
 using SMonitor.App.UI.Controls;
@@ -16,7 +17,9 @@ namespace SMonitor.App.Services;
 public sealed class AppServices : IDisposable
 {
     private bool _hotkeysSuspended;
-    private ApplicationTheme? _appliedTheme;
+    private ThemeMode? _appliedThemeMode;
+    private bool? _appliedEffectiveDark;
+    private bool? _appliedTransparency;
     private BackdropMode? _appliedBackdrop;
     private AppLanguage? _appliedLanguage;
 
@@ -201,32 +204,46 @@ public sealed class AppServices : IDisposable
         MainWindow.RefreshUpdateBadge();
     }
 
+    public ThemeMode ResolveTheme(ThemeMode mode) => mode switch
+    {
+        ThemeMode.System => IsWindowsLightTheme() ? ThemeMode.Light : ThemeMode.Dark,
+        _ => mode,
+    };
+
     public void ApplyAppearance(bool force = false)
     {
         var g = Settings.Current.General;
-        var theme = g.Theme switch
-        {
-            ThemeMode.Light => ApplicationTheme.Light,
-            ThemeMode.Dark => ApplicationTheme.Dark,
-            _ => IsWindowsLightTheme() ? ApplicationTheme.Light : ApplicationTheme.Dark,
-        };
-        var backdrop = g.Backdrop;
+        var resolved = ResolveTheme(g.Theme);
+        bool isDark = resolved == ThemeMode.Dark;
+        var wpfTheme = isDark ? ApplicationTheme.Dark : ApplicationTheme.Light;
+        bool transparency = g.Transparency;
+        var backdrop = g.Backdrop == BackdropMode.None ? BackdropMode.Acrylic : g.Backdrop;
 
-        if (!force && _appliedTheme == theme && _appliedBackdrop == backdrop)
+        if (!force && _appliedThemeMode == resolved && _appliedEffectiveDark == isDark
+            && _appliedTransparency == transparency && _appliedBackdrop == backdrop)
             return;
 
         try
         {
-            if (force || _appliedTheme != theme)
-                ApplicationThemeManager.Apply(theme, WindowBackdropType.None, updateAccent: true);
+            if (force || _appliedEffectiveDark != isDark || _appliedThemeMode != resolved)
+            {
+                ApplicationThemeManager.Apply(wpfTheme, WindowBackdropType.None, updateAccent: true);
+                if (resolved == ThemeMode.Ios)
+                    ApplicationAccentColorManager.Apply(Color.FromRgb(0x00, 0x7A, 0xFF), ApplicationTheme.Light);
+                else if (resolved == ThemeMode.VistaGlass)
+                    ApplicationAccentColorManager.Apply(Color.FromRgb(0x02, 0x84, 0xC7), ApplicationTheme.Light);
+                else
+                    ApplicationAccentColorManager.ApplySystemAccent();
+            }
 
-            _appliedTheme = theme;
+            _appliedThemeMode = resolved;
+            _appliedEffectiveDark = isDark;
+            _appliedTransparency = transparency;
             _appliedBackdrop = backdrop;
 
-            bool isDark = theme == ApplicationTheme.Dark;
-            MainWindow.ApplyAppearance(isDark, backdrop);
-            Popup.ApplyTheme(isDark);
-            Overlay.ApplyTheme(isDark);
+            MainWindow.ApplyAppearance(resolved, isDark, transparency, backdrop);
+            Popup.ApplyTheme(resolved, isDark);
+            Overlay.ApplyTheme(resolved, isDark);
         }
         catch { }
     }

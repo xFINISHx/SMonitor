@@ -1,0 +1,135 @@
+<Window x:Class="SMonitor.App.UI.InfoDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Width="460"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="18">
+        <Border x:Name="RootCard"
+                CornerRadius="16"
+                BorderThickness="1"
+                Padding="22,18,22,20"
+                Opacity="1"
+                RenderTransformOrigin="0.5,0.5">
+            <Border.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="CardScale" ScaleX="1" ScaleY="1" />
+                    <TranslateTransform x:Name="CardSlide" Y="0" />
+                </TransformGroup>
+            </Border.RenderTransform>
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.32" />
+            </Border.Effect>
+
+            <StackPanel>
+                <!-- Draggable Header -->
+                <DockPanel x:Name="HeaderDrag" Background="Transparent" MouseLeftButtonDown="OnHeaderMouseDown" Margin="0,0,0,14">
+                    <Button x:Name="CloseIconBtn"
+                            DockPanel.Dock="Right"
+                            Width="28" Height="28"
+                            Padding="0"
+                            Cursor="Hand"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            VerticalAlignment="Top"
+                            Click="OnCloseClick">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" CornerRadius="14" Background="Transparent">
+                                    <ui:SymbolIcon Symbol="Dismiss20" FontSize="14" Foreground="{TemplateBinding Foreground}" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="#22808080" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="pack://application:,,,/Resources/icon256.png" Width="40" Height="40" Margin="0,0,12,0" />
+                        <StackPanel VerticalAlignment="Center">
+                            <Border x:Name="VersionBadge" CornerRadius="8" Padding="8,2" HorizontalAlignment="Left">
+                                <TextBlock x:Name="BadgeText" FontSize="11" FontWeight="SemiBold" />
+                            </Border>
+                            <TextBlock x:Name="SubtitleText" FontSize="11.5" Margin="2,3,0,0" Opacity="0.72" Visibility="Collapsed" />
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Title -->
+                <TextBlock x:Name="TitleText" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+                <!-- Plain body (Welcome mode) -->
+                <TextBlock x:Name="BodyText" FontSize="13.5" LineHeight="20" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,18" />
+
+                <!-- Notes card (What's New mode) -->
+                <Border x:Name="NotesCard" CornerRadius="10" BorderThickness="1" Padding="14,12" Visibility="Collapsed" Margin="0,0,0,18">
+                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                        <TextBlock x:Name="NotesText" FontSize="13.5" LineHeight="21" TextWrapping="Wrap" />
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Action Buttons -->
+                <DockPanel LastChildFill="False">
+                    <Button x:Name="SecondaryBtn"
+                            DockPanel.Dock="Right"
+                            Padding="16,9"
+                            Cursor="Hand"
+                            FontSize="13"
+                            FontWeight="Medium"
+                            Click="OnSecondaryClick">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" CornerRadius="10"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="1"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Opacity" Value="0.86" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button x:Name="PrimaryBtn"
+                            DockPanel.Dock="Left"
+                            Padding="16,9"
+                            Cursor="Hand"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Click="OnPrimaryClick">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" CornerRadius="10"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="1"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Opacity" Value="0.88" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -41,21 +41,33 @@
                     </DockPanel>
 
                     <DockPanel Margin="0,6,0,10">
-                        <ComboBox x:Name="ThemeBox" DockPanel.Dock="Right" Width="220" SelectionChanged="OnThemeChanged">
+                        <ComboBox x:Name="ThemeBox" DockPanel.Dock="Right" Width="240" SelectionChanged="OnThemeChanged">
                             <ComboBoxItem Content="{DynamicResource S_ThemeDark}" Tag="Dark" />
                             <ComboBoxItem Content="{DynamicResource S_ThemeLight}" Tag="Light" />
                             <ComboBoxItem Content="{DynamicResource S_ThemeSystem}" Tag="System" />
+                            <ComboBoxItem Content="{DynamicResource S_ThemeIos}" Tag="Ios" />
+                            <ComboBoxItem Content="{DynamicResource S_ThemeVista}" Tag="VistaGlass" />
                         </ComboBox>
                         <TextBlock Text="{DynamicResource S_GenTheme}" FontSize="13.5" VerticalAlignment="Center" />
                     </DockPanel>
 
-                    <DockPanel Margin="0,6">
-                        <ComboBox x:Name="BackdropBox" DockPanel.Dock="Right" Width="220" SelectionChanged="OnBackdropChanged">
+                    <DockPanel Margin="0,6,0,10">
+                        <ui:ToggleSwitch x:Name="TransparencyToggle" DockPanel.Dock="Right"
+                                         IsChecked="{Binding Transparency, Mode=TwoWay}"
+                                         Checked="OnTransparencyToggled"
+                                         Unchecked="OnTransparencyToggled" />
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{DynamicResource S_GenTransparency}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_GenTransparencyDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel x:Name="BackdropRow" Margin="0,6">
+                        <ComboBox x:Name="BackdropBox" DockPanel.Dock="Right" Width="240" SelectionChanged="OnBackdropChanged">
                             <ComboBoxItem Content="{DynamicResource S_BackdropAcrylic}" Tag="Acrylic" />
                             <ComboBoxItem Content="{DynamicResource S_BackdropMica}" Tag="Mica" />
-                            <ComboBoxItem Content="{DynamicResource S_BackdropNone}" Tag="None" />
                         </ComboBox>
-                        <TextBlock Text="{DynamicResource S_GenBackdrop}" FontSize="13.5" VerticalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource S_GenBackdropStyle}" FontSize="13.5" VerticalAlignment="Center" />
                     </DockPanel>
 
                     <DockPanel Margin="0,6,0,0">

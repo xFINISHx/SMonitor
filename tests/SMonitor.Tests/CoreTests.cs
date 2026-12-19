@@ -439,4 +439,70 @@ public class MiscTests
         foreach (var hk in new[] { m.ModeToggleHotkey, m.ModeInternalHotkey, m.ModeExternalHotkey, m.ModeExtendHotkey, m.ModeCloneHotkey })
             Assert.True(Hotkey.TryParse(hk, out _), $"Invalid hotkey: {hk}");
     }
+
+    [Fact]
+    public void Settings_track_fresh_startup_and_serialize_new_fields()
+    {
+        var tmpDir = Path.Combine(Path.GetTempPath(), "smonitor-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmpDir);
+        var path = Path.Combine(tmpDir, "settings.json");
+        try
+        {
+            using (var s1 = new SettingsService(path))
+            {
+                Assert.False(s1.FileExistedOnStartup);
+                Assert.True(s1.Current.General.Transparency);
+                s1.Current.General.Theme = ThemeMode.VistaGlass;
+                s1.Current.General.Transparency = false;
+                s1.Current.General.WelcomeShown = true;
+                s1.Current.General.LastSeenVersion = "1.0.3";
+                s1.Current.Updates.PendingReleaseNotesVersion = "1.0.4";
+                s1.Current.Updates.PendingReleaseNotes = "• Test note";
+                s1.Save();
+            }
+
+            using (var s2 = new SettingsService(path))
+            {
+                Assert.True(s2.FileExistedOnStartup);
+                Assert.Equal(ThemeMode.VistaGlass, s2.Current.General.Theme);
+                Assert.False(s2.Current.General.Transparency);
+                Assert.True(s2.Current.General.WelcomeShown);
+                Assert.Equal("1.0.3", s2.Current.General.LastSeenVersion);
+                Assert.Equal("1.0.4", s2.Current.Updates.PendingReleaseNotesVersion);
+                Assert.Equal("• Test note", s2.Current.Updates.PendingReleaseNotes);
+
+                s2.Current.General.Theme = ThemeMode.Ios;
+                s2.Save();
+            }
+
+            using (var s3 = new SettingsService(path))
+            {
+                Assert.Equal(ThemeMode.Ios, s3.Current.General.Theme);
+            }
+        }
+        finally
+        {
+            try { Directory.Delete(tmpDir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void Settings_migrate_legacy_backdrop_none_to_transparency_false()
+    {
+        var tmpDir = Path.Combine(Path.GetTempPath(), "smonitor-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmpDir);
+        var path = Path.Combine(tmpDir, "settings.json");
+        try
+        {
+            File.WriteAllText(path, """{ "General": { "Theme": "Dark", "Backdrop": "None" } }""");
+            using var s = new SettingsService(path);
+            Assert.True(s.FileExistedOnStartup);
+            Assert.False(s.Current.General.Transparency);
+            Assert.Equal(BackdropMode.Acrylic, s.Current.General.Backdrop);
+        }
+        finally
+        {
+            try { Directory.Delete(tmpDir, true); } catch { }
+        }
+    }
 }

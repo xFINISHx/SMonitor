@@ -51,12 +51,13 @@ public partial class App : Application
         else if (!_args.Any(a => string.Equals(a, "--background", StringComparison.OrdinalIgnoreCase)))
         {
             var g = _svc.Settings.Current.General;
-            if (!g.StartMinimized || !g.FirstRunShown)
-            {
-                g.FirstRunShown = true;
-                _svc.Settings.Save();
+            var curVer = UpdateService.CurrentVersion;
+            bool isFreshInstall = !_svc.Settings.FileExistedOnStartup
+                || (!g.FirstRunShown && !g.WelcomeShown && string.IsNullOrEmpty(g.LastSeenVersion));
+            bool isUpdated = !isFreshInstall && !string.Equals(g.LastSeenVersion, curVer, StringComparison.OrdinalIgnoreCase);
+
+            if (isFreshInstall || isUpdated || !g.StartMinimized)
                 _svc.Commands.ShowMain();
-            }
         }
     }
 

@@ -18,6 +18,7 @@ public sealed class SettingsService : IDisposable
     private Timer? _debounce;
 
     public AppSettings Current { get; private set; } = new();
+    public bool FileExistedOnStartup { get; private set; }
     public event Action? Changed;
 
     public SettingsService(string path)
@@ -32,12 +33,21 @@ public sealed class SettingsService : IDisposable
 
     private void Load()
     {
+        FileExistedOnStartup = File.Exists(_path);
         try
         {
-            if (File.Exists(_path))
+            if (FileExistedOnStartup)
             {
                 var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path), Json);
-                if (loaded != null) Current = loaded;
+                if (loaded != null)
+                {
+                    if (loaded.General.Backdrop == BackdropMode.None)
+                    {
+                        loaded.General.Transparency = false;
+                        loaded.General.Backdrop = BackdropMode.Acrylic;
+                    }
+                    Current = loaded;
+                }
             }
         }
         catch

@@ -160,6 +160,11 @@ public sealed partial class UpdateService : ObservableObject, IDisposable
 
             _pending = info;
             AvailableVersion = info.TargetFullRelease.Version.ToString();
+            if (!string.IsNullOrWhiteSpace(info.TargetFullRelease.NotesMarkdown))
+            {
+                _s.PendingReleaseNotesVersion = AvailableVersion ?? "";
+                _s.PendingReleaseNotes = info.TargetFullRelease.NotesMarkdown;
+            }
             OnPropertyChanged(nameof(HasUpdateAvailable));
             Status = Loc.T($"Доступна версия {AvailableVersion}", $"Version {AvailableVersion} is available");
             UpdateAvailable?.Invoke(AvailableVersion);

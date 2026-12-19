@@ -208,4 +208,19 @@
     <sys:String x:Key="S_PopupFooterHint">Enter — вставить  •  1–9 — быстрый выбор  •  Esc — закрыть</sys:String>
     <sys:String x:Key="S_OverlayPrimary">Основной</sys:String>
 
+    <!-- Author, Donate, Welcome, What's New & New Themes -->
+    <sys:String x:Key="S_MadeByFinish">Сделал FINISH</sys:String>
+    <sys:String x:Key="S_BtnSupportAuthor">Поддержать автора</sys:String>
+    <sys:String x:Key="S_BtnWhatsNew">Что нового</sys:String>
+    <sys:String x:Key="S_ThemeIos">iOS (светлое стекло)</sys:String>
+    <sys:String x:Key="S_ThemeVista">Vista Градиент (мягкие цвета)</sys:String>
+    <sys:String x:Key="S_GenTransparency">Прозрачность окна</sys:String>
+    <sys:String x:Key="S_GenTransparencyDesc">Включает полупрозрачный эффект стекла для любой выбранной темы</sys:String>
+    <sys:String x:Key="S_GenBackdropStyle">Стиль прозрачности</sys:String>
+    <sys:String x:Key="S_WelcomeTitle">Добро пожаловать в SMonitor!</sys:String>
+    <sys:String x:Key="S_WelcomeBody">Это приложение абсолютно бесплатное — его сделал FINISH. Если SMonitor оказался вам полезен, вы можете по желанию поддержать автора донатом. Спасибо!</sys:String>
+    <sys:String x:Key="S_WelcomeClose">Начать работу</sys:String>
+    <sys:String x:Key="S_WhatsNewSubtitle">Приложение обновлено до новой версии</sys:String>
+    <sys:String x:Key="S_WhatsNewClose">Отлично!</sys:String>
+
 </ResourceDictionary>

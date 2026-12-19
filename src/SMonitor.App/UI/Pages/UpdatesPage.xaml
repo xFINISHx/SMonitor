@@ -12,6 +12,12 @@
                 <StackPanel>
                     <DockPanel>
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <ui:Button x:Name="WhatsNewBtn"
+                                       Content="{DynamicResource S_BtnWhatsNew}"
+                                       Appearance="Secondary"
+                                       Padding="14,8"
+                                       Margin="0,0,8,0"
+                                       Click="OnWhatsNewClick" />
                             <ui:Button x:Name="PrimaryActionBtn"
                                        Content="{DynamicResource S_BtnCheckUpdates}"
                                        Appearance="Primary"
@@ -28,6 +34,10 @@
                                     <Border Margin="10,0,0,0" Padding="8,2" CornerRadius="8"
                                             Background="{DynamicResource ControlFillColorDefaultBrush}" VerticalAlignment="Center">
                                         <TextBlock x:Name="InstallModeText" Text="Setup" FontSize="11" />
+                                    </Border>
+                                    <Border Margin="6,0,0,0" Padding="8,2" CornerRadius="8"
+                                            Background="{DynamicResource ControlFillColorDefaultBrush}" VerticalAlignment="Center">
+                                        <TextBlock Text="{DynamicResource S_MadeByFinish}" FontSize="11" Opacity="0.82" />
                                     </Border>
                                 </StackPanel>
                                 <TextBlock x:Name="StatusText" Text="" Style="{StaticResource Hint}" Margin="0,4,0,0" />
