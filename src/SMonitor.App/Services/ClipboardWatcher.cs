@@ -1,5 +1,6 @@
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading.Channels;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -15,31 +16,47 @@ public sealed class OcrQueue : IDisposable
 {
     private readonly ClipStore _store;
     private readonly OcrService _ocr;
-    private readonly System.Collections.Concurrent.BlockingCollection<(long id, string path)> _q = new();
-    private readonly Thread _t;
-    public int Pending => _q.Count;
+    private readonly Channel<(long id, string path)> _channel = Channel.CreateUnbounded<(long, string)>(
+        new UnboundedChannelOptions { SingleReader = true });
+    private readonly CancellationTokenSource _cts = new();
+    private readonly Task _worker;
+    private int _disposed;
+
+    public int Pending => _channel.Reader.CanCount ? _channel.Reader.Count : 0;
 
     public OcrQueue(ClipStore store, OcrService ocr)
     {
-        _store = store; _ocr = ocr;
-        _t = new Thread(Run) { IsBackground = true, Name = "SMonitor.Ocr", Priority = ThreadPriority.BelowNormal };
-        _t.SetApartmentState(ApartmentState.MTA);
-        _t.Start();
+        _store = store;
+        _ocr = ocr;
+        _worker = Task.Run(RunAsync);
     }
 
-    public void Enqueue(long id, string path) { try { _q.TryAdd((id, path)); } catch (InvalidOperationException) { } }
-
-    private void Run()
+    public void Enqueue(long id, string path)
     {
-        foreach (var (id, path) in _q.GetConsumingEnumerable())
+        if (Volatile.Read(ref _disposed) != 0) return;
+        _channel.Writer.TryWrite((id, path));
+    }
+
+    private async Task RunAsync()
+    {
+        try
         {
-            try
+            await foreach (var (id, path) in _channel.Reader.ReadAllAsync(_cts.Token).ConfigureAwait(false))
             {
-                var text = _ocr.RecognizeAsync(path).GetAwaiter().GetResult();
-                if (!string.IsNullOrWhiteSpace(text)) _store.SetOcr(id, text);
+                try
+                {
+                    var text = await _ocr.RecognizeAsync(path).ConfigureAwait(false);
+                    if (!string.IsNullOrWhiteSpace(text))
+                        _store.SetOcr(id, text);
+                }
+                catch (OperationCanceledException) when (_cts.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch { /* OCR is best effort */ }
             }
-            catch { /* OCR is best effort */ }
         }
+        catch (OperationCanceledException) { /* normal shutdown */ }
     }
 
     /// <summary>Re-scan images that were stored while OCR was off, or all images when forced.</summary>
@@ -50,7 +67,14 @@ public sealed class OcrQueue : IDisposable
                 Enqueue(it.Id, it.ImagePath);
     }
 
-    public void Dispose() => _q.CompleteAdding();
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        _channel.Writer.TryComplete();
+        _cts.Cancel();
+        try { _worker.Wait(TimeSpan.FromSeconds(1)); } catch { }
+        _cts.Dispose();
+    }
 }
 
 /// <summary>Watches the system clipboard and stores new content (text, images, screenshots, files) in the history.</summary>
