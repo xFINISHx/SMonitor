@@ -223,4 +223,33 @@
     <sys:String x:Key="S_WhatsNewSubtitle">The application has been updated to a new version</sys:String>
     <sys:String x:Key="S_WhatsNewClose">Got it!</sys:String>
 
+    <!-- Smart Auto-Correct v1.0.4 -->
+    <sys:String x:Key="S_TypHowToFix">Correction style</sys:String>
+    <sys:String x:Key="S_AggGentle">Gentle</sys:String>
+    <sys:String x:Key="S_AggBalanced">Balanced</sys:String>
+    <sys:String x:Key="S_AggBold">Bold</sys:String>
+    <sys:String x:Key="S_AggGentleDesc">Only obvious typos and safe fixes</sys:String>
+    <sys:String x:Key="S_AggBalancedDesc">Works great for most people</sys:String>
+    <sys:String x:Key="S_AggBoldDesc">Fixes more, may require undo more often</sys:String>
+    <sys:String x:Key="S_TypCursorHints">Cursor completion hints</sys:String>
+    <sys:String x:Key="S_TypCursorHintsDesc">Complete words with Tab when the continuation is obvious</sys:String>
+    <sys:String x:Key="S_TypWhatToFixSection">What to fix — typos, layout, spaces</sys:String>
+    <sys:String x:Key="S_TypSplitSpaces">Split merged words</sys:String>
+    <sys:String x:Key="S_TypSplitSpacesDesc">helloworld → hello world, приветкак → привет как</sys:String>
+    <sys:String x:Key="S_TypPunctSection">Punctuation &amp; Capitalization</sys:String>
+    <sys:String x:Key="S_TypNamesCities">Names &amp; cities</sys:String>
+    <sys:String x:Key="S_TypNamesCitiesDesc">moscow → Moscow, саша → Саша, в москве → в Москве</sys:String>
+    <sys:String x:Key="S_TypSentenceStart">Sentence start</sys:String>
+    <sys:String x:Key="S_TypSentenceStartDesc">Capitalize first word after period, question mark, or Enter</sys:String>
+    <sys:String x:Key="S_TypDoubleCaps">Double capitals</sys:String>
+    <sys:String x:Key="S_TypDoubleCapsDesc">HEllo → Hello, ПРивет → Привет (keeps acronyms like PDF)</sys:String>
+    <sys:String x:Key="S_TypCommas">Commas</sys:String>
+    <sys:String x:Key="S_TypCommasDesc">Before Russian conjunctions (но, а, что, если, который)</sys:String>
+    <sys:String x:Key="S_TypEndings">Word endings &amp; grammar</sys:String>
+    <sys:String x:Key="S_TypEndingsDesc">он приехала → он приехал, ихний → их</sys:String>
+    <sys:String x:Key="S_TypYo">Russian letter ё</sys:String>
+    <sys:String x:Key="S_TypYoDesc">еще → ещё, зеленый → зелёный (unambiguous words only)</sys:String>
+    <sys:String x:Key="S_TypDupWords">Duplicate words</sys:String>
+    <sys:String x:Key="S_TypDupWordsDesc">the the → the, в в магазин → в магазин</sys:String>
+
 </ResourceDictionary>

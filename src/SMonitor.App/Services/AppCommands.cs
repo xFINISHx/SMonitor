@@ -87,6 +87,7 @@ public sealed class AppCommands
     public void Quit()
     {
         _svc.Updates.ApplyOnExit();
+        _svc.HintWindow.Hide();
         _svc.MainWindow.ForceClose();
         _svc.Popup.ForceClose();
         Application.Current.Shutdown();

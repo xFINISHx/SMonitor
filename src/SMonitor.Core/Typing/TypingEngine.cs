@@ -2,16 +2,26 @@ using SMonitor.Core.Settings;
 
 namespace SMonitor.Core.Typing;
 
-public enum CorrectionKind { Layout, Typo, Manual, Undo }
+public enum CorrectionKind { Layout, Typo, Manual, Undo, Rule }
 
 /// <param name="Backspaces">How many characters to delete before the caret.</param>
 /// <param name="Text">What to type afterwards.</param>
 /// <param name="SwitchToLang">Switch the keyboard layout to this language afterwards (null = keep).</param>
-public sealed record Correction(CorrectionKind Kind, int Backspaces, string Text, string? SwitchToLang, string Original, string Replacement);
+public sealed record Correction(
+    CorrectionKind Kind,
+    int Backspaces,
+    string Text,
+    string? SwitchToLang,
+    string Original,
+    string Replacement,
+    int UndoBackspaces = -1,
+    string? UndoText = null,
+    bool AddToIgnore = true);
 
 /// <summary>
 /// Pure typing-correction logic: tracks the word being typed and decides on corrections
-/// (wrong keyboard layout / typos). No Win32 side effects – fully unit-testable.
+/// (wrong keyboard layout, typos, merged words, capitalization, commas, endings, Russian "ё", duplicates).
+/// No Win32 side effects – fully unit-testable.
 /// </summary>
 public sealed class TypingEngine
 {
@@ -32,6 +42,8 @@ public sealed class TypingEngine
 
     public event Action<string>? IgnoreRequested;
 
+    public WordPredictor Predictor { get; } = new();
+
     public TypingEngine(ILayoutProvider layouts, ISpellChecker spell, TypingSettings settings)
     {
         _layouts = layouts; _spell = spell; _s = settings;
@@ -39,6 +51,22 @@ public sealed class TypingEngine
 
     public bool CanUndo => _last != null;
     public bool HasToken => _token.Count > 0;
+
+    /// <summary>Returns the currently typed token text and language (for cursor autocomplete hints).</summary>
+    public bool TryGetCurrentToken(out string text, out string lang)
+    {
+        if (_token.Count == 0) { text = ""; lang = ""; return false; }
+        lang = _token[0].Lang;
+        text = Typed(_token, lang) ?? "";
+        return text.Length > 0;
+    }
+
+    /// <summary>Appends accepted completion characters to the current token so tracking stays in sync.</summary>
+    public void AppendLiteral(string text, string lang)
+    {
+        foreach (char c in text)
+            _token.Add(new TypedKey(0, 0, char.IsUpper(c), false, lang, c.ToString()));
+    }
 
     /// <summary>After a layout switch the keys already typed of the next word belong to the new layout.</summary>
     public void RetagToken(string lang) => _token = _token.Select(k => k with { Lang = lang }).ToList();
@@ -51,6 +79,7 @@ public sealed class TypingEngine
         _line.Clear();
         _lastToken = null;
         _last = null;
+        _sentenceStart = false;
     }
 
     public void OnEnter() { Reset(); _sentenceStart = true; }
@@ -86,15 +115,26 @@ public sealed class TypingEngine
             return null;
         }
 
-        string typed = Typed(tok, tok[0].Lang) ?? "";
+        string lang = tok[0].Lang;
+        string typed = Typed(tok, lang) ?? "";
         Correction? fix = _s.Enabled ? Evaluate(tok, typed) : null;
 
         if (fix != null)
         {
-            AddLine(fix.Replacement, null);
-            AddLine(" ", null);
-            _last = new LastFix(fix, " ", tok[0].Lang);
-            _sentenceStart = EndsSentence(fix.Replacement);
+            if (fix.Text.Length > 0)
+            {
+                AddLine(fix.Replacement, null);
+                AddLine(" ", null);
+            }
+            _last = new LastFix(fix, " ", lang);
+            if (fix.Replacement.Length > 0)
+            {
+                _sentenceStart = EndsSentence(fix.Replacement);
+                string finalLang = fix.SwitchToLang ?? lang;
+                string repCore = Core(fix.Replacement);
+                if (!repCore.Contains(' ') && repCore.Length >= 5)
+                    Predictor.Learn(finalLang, repCore);
+            }
         }
         else
         {
@@ -102,6 +142,9 @@ public sealed class TypingEngine
             AddLine(" ", null);
             _lastToken = (tok, " ");
             _sentenceStart = EndsSentence(typed);
+            string core = Core(typed);
+            if (core.Length >= 5 && Known(lang, core))
+                Predictor.Learn(lang, core);
         }
         return fix;
     }
@@ -113,6 +156,19 @@ public sealed class TypingEngine
         _line.Add(new LineItem(text, keys));
         int total = _line.Sum(i => i.Text.Length);
         while (total > 300 && _line.Count > 0) { total -= _line[0].Text.Length; _line.RemoveAt(0); }
+    }
+
+    private void GetPrevWords(out string? prevRaw, out string? prev2Raw)
+    {
+        prevRaw = null;
+        prev2Raw = null;
+        for (int i = _line.Count - 1; i >= 0; i--)
+        {
+            var t = _line[i].Text;
+            if (string.IsNullOrWhiteSpace(t)) continue;
+            if (prevRaw == null) prevRaw = t;
+            else { prev2Raw = t; break; }
+        }
     }
 
     // ---------------------------------------------------------------- manual commands
@@ -192,10 +248,13 @@ public sealed class TypingEngine
         if (_last is not { } l) return null;
         _last = null;
         var fix = l.Fix;
-        IgnoreRequested?.Invoke(fix.Original.Trim());
+        if (fix.AddToIgnore && !string.IsNullOrWhiteSpace(fix.Original))
+            IgnoreRequested?.Invoke(fix.Original.Trim());
         Reset();
-        return new Correction(CorrectionKind.Undo, fix.Replacement.Length + l.Boundary.Length, fix.Original,
-            fix.Kind == CorrectionKind.Layout ? l.OriginalLang : null, fix.Replacement, fix.Original);
+        int back = fix.UndoBackspaces >= 0 ? fix.UndoBackspaces : fix.Replacement.Length + l.Boundary.Length;
+        string text = fix.UndoText ?? fix.Original;
+        return new Correction(CorrectionKind.Undo, back, text,
+            fix.Kind == CorrectionKind.Layout ? l.OriginalLang : null, fix.Replacement, text, AddToIgnore: false);
     }
 
     // ---------------------------------------------------------------- decision logic
@@ -229,6 +288,12 @@ public sealed class TypingEngine
         return s[a..b];
     }
 
+    private static string ReplaceCore(string full, string oldCore, string newCore)
+    {
+        int a = full.IndexOf(oldCore, StringComparison.Ordinal);
+        return a < 0 ? newCore : full[..a] + newCore + full[(a + oldCore.Length)..];
+    }
+
     private static bool HasInnerUpper(string core)
     {
         for (int i = 1; i < core.Length; i++)
@@ -249,17 +314,38 @@ public sealed class TypingEngine
     private Correction? Evaluate(IReadOnlyList<TypedKey> tok, string typed)
     {
         string lang = tok[0].Lang;
-        if (tok.Any(k => k.Lang != lang || k.Literal != null)) return null;
+        if (tok.Any(k => k.Lang != lang)) return null;
         var langs = _layouts.EnabledLangs;
         if (!langs.Contains(lang) || !_spell.IsAvailable(lang)) return null;
         if (typed.Length == 0 || IsIgnored(typed) || ShouldSkip(typed)) return null;
 
         string core = Core(typed);
-        if (core.Length == 0 || HasInnerUpper(core)) return null;
-        if (Known(lang, core)) return null;
+        if (core.Length == 0) return null;
 
-        // 1) wrong keyboard layout?
-        if (_s.FixLayout)
+        GetPrevWords(out var prevRaw, out var prev2Raw);
+        string? prevCore = prevRaw != null ? Core(prevRaw) : null;
+
+        // 0) Duplicate word removal: "в в " -> "в "
+        if (_s.FixDuplicateWords && prevRaw != null && prevCore != null
+            && char.IsLetter(typed[0])
+            && prevRaw[^1] is not (',' or '.' or '!' or '?' or ':' or ';' or '—' or '-')
+            && string.Equals(prevCore, core, StringComparison.OrdinalIgnoreCase)
+            && !TextRules.IsAllowedDuplicate(core))
+        {
+            return new Correction(
+                CorrectionKind.Rule,
+                typed.Length + 1,
+                "",
+                null,
+                typed,
+                "",
+                UndoBackspaces: 0,
+                UndoText: typed,
+                AddToIgnore: false);
+        }
+
+        // 1) Wrong keyboard layout? (only when word is unknown in current language and no literal completions)
+        if (_s.FixLayout && !HasInnerUpper(core) && !Known(lang, core) && tok.All(k => k.Literal == null))
         {
             foreach (var other in langs)
             {
@@ -270,32 +356,205 @@ public sealed class TypingEngine
                 if (coreB.Length < Math.Max(2, _s.MinWordLength)) continue;
                 if (HasInnerUpper(coreB) || !coreB.All(c => char.IsLetter(c) || c == '-' || c == '\'')) continue;
                 if (Known(other, coreB))
+                {
+                    if (_s.FixSentenceStart && _sentenceStart && conv.Length > 0 && char.IsLetter(conv[0]) && char.IsLower(conv[0]))
+                        conv = char.ToUpperInvariant(conv[0]) + conv[1..];
                     return new Correction(CorrectionKind.Layout, typed.Length + 1, conv + " ",
                         _s.SwitchLayout ? other : null, typed, conv);
+                }
             }
         }
 
-        // 2) ordinary typo
-        if (_s.FixTypos && _s.Aggressiveness != Aggressiveness.Off) return TryTypo(lang, typed, core);
+        // 2) Smart word-level rules pipeline
+        string cur = typed;
+        string curCore = core;
+        bool changed = false;
+        bool addToIgnore = false;
+        CorrectionKind kind = CorrectionKind.Rule;
+
+        // 2a) Double capitals: "ПРивет" -> "Привет"
+        if (_s.FixDoubleCaps && TextRules.TryFixDoubleCaps(curCore) is { } dc)
+        {
+            cur = ReplaceCore(cur, curCore, dc);
+            curCore = dc;
+            changed = true;
+        }
+
+        // Skip further typo/split transforms on mixed-case identifiers like "iPhone" / "camelCase"
+        bool innerUpper = HasInnerUpper(curCore);
+
+        // 2b) Colloquialisms & verb endings ("ихний" -> "их", "он приехала" -> "он приехал")
+        if (_s.FixEndings && !innerUpper)
+        {
+            if (TextRules.TryFixColloquial(lang, curCore) is { } col)
+            {
+                cur = ReplaceCore(cur, curCore, col);
+                curCore = col;
+                changed = true;
+                addToIgnore = true;
+            }
+            else if (prevCore != null && TextRules.TryFixVerbEnding(lang, prevCore, curCore, _spell) is { } verb)
+            {
+                cur = ReplaceCore(cur, curCore, verb);
+                curCore = verb;
+                changed = true;
+            }
+        }
+
+        // 2c) Names & cities BEFORE split/typo so lowercase "moscow"/"саша" are never split or mangled
+        if (_s.FixNamesAndCities && !innerUpper && !curCore.Contains(' '))
+        {
+            if (TextRules.TryCapitalizeProperNoun(lang, curCore) is { } proper)
+            {
+                cur = ReplaceCore(cur, curCore, proper);
+                curCore = proper;
+                changed = true;
+                addToIgnore = true;
+            }
+        }
+
+        // 2d) Ordinary typo correction BEFORE merged-word split so 1-edit typos like "пирвет" -> "привет" win over "пир вет"
+        bool isSplit = curCore.Contains(' ');
+        if (_s.FixTypos && _s.Aggressiveness != Aggressiveness.Off && !changed && !isSplit && !innerUpper && !Known(lang, curCore))
+        {
+            if (TryTypoWord(lang, curCore) is { } typoFix)
+            {
+                cur = ReplaceCore(cur, curCore, typoFix);
+                curCore = typoFix;
+                changed = true;
+                kind = CorrectionKind.Typo;
+                addToIgnore = true;
+            }
+        }
+
+        // 2e) Split merged words ("приветкак" -> "привет как", "helloworld" -> "hello world")
+        if (_s.FixSplitSpaces && !changed && !isSplit && !innerUpper && !Known(lang, curCore))
+        {
+            if (TextRules.TrySplitMerged(lang, curCore, _spell, _s.Aggressiveness) is { } split)
+            {
+                cur = ReplaceCore(cur, curCore, split);
+                curCore = split;
+                changed = true;
+                isSplit = true;
+                addToIgnore = true;
+            }
+        }
+
+        // 2f) Russian letter "ё" ("еще" -> "ещё", "зеленый" -> "зелёный")
+        if (_s.FixYo && lang == "ru" && !innerUpper)
+        {
+            string updated = ApplyPerWord(curCore, w => TextRules.TryFixYo(w) ?? w);
+            if (updated != curCore)
+            {
+                cur = ReplaceCore(cur, curCore, updated);
+                curCore = updated;
+                changed = true;
+                addToIgnore = true;
+            }
+        }
+
+        // 2g) Names & cities on split fragments (e.g. "вмоскве" -> "в москве" -> "в Москве")
+        if (_s.FixNamesAndCities && isSplit && !innerUpper)
+        {
+            string updated = ApplyPerWord(curCore, w => TextRules.TryCapitalizeProperNoun(lang, w) ?? w);
+            if (updated != curCore)
+            {
+                cur = ReplaceCore(cur, curCore, updated);
+                curCore = updated;
+                changed = true;
+                addToIgnore = true;
+            }
+        }
+
+        // 2g) Sentence start capitalization (after '.', '!', '?', Enter)
+        if (_s.FixSentenceStart && _sentenceStart && cur.Length > 0 && char.IsLetter(cur[0]) && char.IsLower(cur[0]))
+        {
+            cur = char.ToUpperInvariant(cur[0]) + cur[1..];
+            curCore = Core(cur);
+            changed = true;
+        }
+
+        // 2h) Commas before conjunctions / after greetings
+        if (_s.FixCommas && prevRaw != null && char.IsLetter(typed[0]))
+        {
+            string firstWord = curCore.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? curCore;
+            var comma = TextRules.TryCommaAction(lang, prevRaw, prev2Raw, firstWord, _s.Aggressiveness);
+            if (comma == CommaAction.BeforeCurrent)
+            {
+                string outText = ", " + cur + " ";
+                return new Correction(
+                    CorrectionKind.Rule,
+                    typed.Length + 2,
+                    outText,
+                    null,
+                    typed,
+                    cur,
+                    UndoBackspaces: outText.Length,
+                    UndoText: " " + typed,
+                    AddToIgnore: false);
+            }
+            if (comma == CommaAction.BeforePrev)
+            {
+                string outText = ", " + prevRaw + " " + cur + " ";
+                return new Correction(
+                    CorrectionKind.Rule,
+                    prevRaw.Length + 1 + typed.Length + 2,
+                    outText,
+                    null,
+                    typed,
+                    cur,
+                    UndoBackspaces: outText.Length,
+                    UndoText: " " + prevRaw + " " + typed,
+                    AddToIgnore: false);
+            }
+        }
+
+        if (changed && cur != typed)
+        {
+            return new Correction(kind, typed.Length + 1, cur + " ", null, typed, cur, AddToIgnore: addToIgnore);
+        }
+
         return null;
     }
 
-    private Correction? TryTypo(string lang, string typed, string core)
+    private static string ApplyPerWord(string text, Func<string, string> transform)
     {
-        if (core.Length < 4 || core.All(char.IsUpper) || HasInnerUpper(core)) return null;
+        if (!text.Contains(' ')) return transform(text);
+        var parts = text.Split(' ');
+        bool any = false;
+        for (int i = 0; i < parts.Length; i++)
+        {
+            var next = transform(parts[i]);
+            if (next != parts[i]) { parts[i] = next; any = true; }
+        }
+        return any ? string.Join(" ", parts) : text;
+    }
+
+    private string? TryTypoWord(string lang, string core)
+    {
+        int minLen = _s.Aggressiveness == Aggressiveness.Bold ? 3 : 4;
+        if (core.Length < minLen || core.All(char.IsUpper) || HasInnerUpper(core)) return null;
         if (char.IsUpper(core[0]) && !_sentenceStart) return null; // probably a proper name
         if (!core.All(c => char.IsLetter(c) || c == '\'')) return null;
 
-        int max = _s.Aggressiveness == Aggressiveness.Normal && core.Length >= 6 ? 2 : 1;
+        int max = _s.Aggressiveness switch
+        {
+            Aggressiveness.Bold => core.Length >= 5 ? 2 : 1,
+            Aggressiveness.Normal => core.Length >= 6 ? 2 : 1,
+            _ => 1,
+        };
+        bool allowFirstMismatch = _s.Aggressiveness == Aggressiveness.Bold;
+
         string lower = core.ToLowerInvariant();
         var cands = new List<(string word, int dist)>();
         foreach (var sug in _spell.Suggest(lang, core))
         {
             if (sug.Length == 0 || sug.Contains(' ') || sug.Contains('-')) continue;
-            if (char.ToLowerInvariant(sug[0]) != char.ToLowerInvariant(core[0])) continue;
             var sl = sug.ToLowerInvariant();
             if (sug.Skip(1).Any(char.IsUpper) || (char.IsUpper(sug[0]) && !char.IsUpper(core[0]))) continue;
             int d = Osa(lower, sl);
+            bool firstSame = char.ToLowerInvariant(sug[0]) == char.ToLowerInvariant(core[0]);
+            if (!firstSame && !(allowFirstMismatch && d == 1)) continue;
             if (d >= 1 && d <= max) cands.Add((sug, d));
         }
         if (cands.Count == 0) return null;
@@ -305,11 +564,7 @@ public sealed class TypingEngine
         if (_s.Aggressiveness == Aggressiveness.Conservative && top.Count != 1) return null;
         var chosen = top[0].word;
         if (char.IsUpper(core[0])) chosen = char.ToUpperInvariant(chosen[0]) + chosen[1..];
-
-        int a = typed.IndexOf(core, StringComparison.Ordinal);
-        string repl = typed[..a] + chosen + typed[(a + core.Length)..];
-        if (repl == typed) return null;
-        return new Correction(CorrectionKind.Typo, typed.Length + 1, repl + " ", null, typed, repl);
+        return chosen;
     }
 
     /// <summary>Optimal string alignment (Damerau–Levenshtein with adjacent transpositions).</summary>

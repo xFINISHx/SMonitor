@@ -44,6 +44,7 @@ public sealed class AppServices : IDisposable
     public MainWindow MainWindow { get; }
     public PastePopupWindow Popup { get; }
     public MonitorOverlayWindow Overlay { get; }
+    public CursorHintWindow HintWindow { get; }
     public TrayController Tray { get; }
 
     public AppServices()
@@ -137,8 +138,12 @@ public sealed class AppServices : IDisposable
 
         Overlay = new MonitorOverlayWindow(this);
         Popup = new PastePopupWindow(this);
+        HintWindow = new CursorHintWindow(this);
         MainWindow = new MainWindow(this);
         Tray = new TrayController(this);
+
+        Typing.HintChanged += (prefix, suffix) => Application.Current?.Dispatcher?.BeginInvoke(() =>
+            HintWindow.UpdateHint(prefix, suffix));
 
         HotkeyBox.RecordingChanged = SuspendHotkeys;
 
@@ -244,6 +249,7 @@ public sealed class AppServices : IDisposable
             MainWindow.ApplyAppearance(resolved, isDark, transparency, backdrop);
             Popup.ApplyTheme(resolved, isDark);
             Overlay.ApplyTheme(resolved, isDark);
+            HintWindow.ApplyTheme(resolved, isDark);
         }
         catch { }
     }

@@ -5,7 +5,7 @@ namespace SMonitor.Core.Settings;
 public enum CursorMode { Remember, Center, KeepRelative }
 public enum PasteMode { Off, Hold, Always }
 public enum PopupPosition { Caret, Cursor, ScreenCenter }
-public enum Aggressiveness { Off, Conservative, Normal }
+public enum Aggressiveness { Off, Conservative, Normal, Bold }
 public enum ThemeMode { Dark, Light, System, Ios, VistaGlass }
 public enum BackdropMode { Acrylic, Mica, None }
 public enum SoundStyle { Click, Tick, Pop }
@@ -17,7 +17,7 @@ public sealed partial class GeneralSettings : ObservableObject
     [ObservableProperty] private bool startMinimized = true;
     [ObservableProperty] private bool closeToTray = true;
     [ObservableProperty] private AppLanguage language = AppLanguage.System;
-    [ObservableProperty] private ThemeMode theme = ThemeMode.Dark;
+    [ObservableProperty] private ThemeMode theme = ThemeMode.VistaGlass;
     [ObservableProperty] private BackdropMode backdrop = BackdropMode.Acrylic;
     [ObservableProperty] private bool transparency = true;
     [ObservableProperty] private bool animations = true;
@@ -75,6 +75,15 @@ public sealed partial class TypingSettings : ObservableObject
     [ObservableProperty] private bool fixTypos = true;
     [ObservableProperty] private bool switchLayout = true;
     [ObservableProperty] private bool undoWithBackspace = true;
+    [ObservableProperty] private bool cursorHints = true;
+    [ObservableProperty] private bool fixSplitSpaces = true;
+    [ObservableProperty] private bool fixNamesAndCities = true;
+    [ObservableProperty] private bool fixSentenceStart = true;
+    [ObservableProperty] private bool fixDoubleCaps = true;
+    [ObservableProperty] private bool fixCommas = true;
+    [ObservableProperty] private bool fixEndings = true;
+    [ObservableProperty] private bool fixYo = true;
+    [ObservableProperty] private bool fixDuplicateWords = true;
     [ObservableProperty] private bool sound = true;
     [ObservableProperty] private int soundVolume = 60;
     [ObservableProperty] private SoundStyle soundStyle = SoundStyle.Click;

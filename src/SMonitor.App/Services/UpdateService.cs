@@ -159,15 +159,16 @@ public sealed partial class UpdateService : ObservableObject, IDisposable
             }
 
             _pending = info;
-            AvailableVersion = info.TargetFullRelease.Version.ToString();
+            var verStr = info.TargetFullRelease.Version.ToString();
+            AvailableVersion = verStr;
             if (!string.IsNullOrWhiteSpace(info.TargetFullRelease.NotesMarkdown))
             {
-                _s.PendingReleaseNotesVersion = AvailableVersion ?? "";
+                _s.PendingReleaseNotesVersion = verStr;
                 _s.PendingReleaseNotes = info.TargetFullRelease.NotesMarkdown;
             }
             OnPropertyChanged(nameof(HasUpdateAvailable));
-            Status = Loc.T($"Доступна версия {AvailableVersion}", $"Version {AvailableVersion} is available");
-            UpdateAvailable?.Invoke(AvailableVersion);
+            Status = Loc.T($"Доступна версия {verStr}", $"Version {verStr} is available");
+            UpdateAvailable?.Invoke(verStr);
 
             if (_s.AutoDownload || manual)
                 await DownloadCoreAsync(mgr, info);

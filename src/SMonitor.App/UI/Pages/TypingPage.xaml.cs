@@ -25,10 +25,11 @@ public partial class TypingPage : UserControl, IRefreshablePage
     {
         _binding = true;
         var t = _svc.Settings.Current.Typing;
-        SelectComboTag(AggBox, t.Aggressiveness.ToString());
+        SyncAggButtons(t.Aggressiveness);
         SelectComboTag(SoundStyleBox, t.SoundStyle.ToString());
         _binding = false;
 
+        UpdateAggDesc(t.Aggressiveness);
         UpdateMinLenLabel();
 
         var installed = _svc.Layouts.Installed.Keys.ToList();
@@ -43,6 +44,25 @@ public partial class TypingPage : UserControl, IRefreshablePage
         RefreshStats();
     }
 
+    private void SyncAggButtons(Aggressiveness agg)
+    {
+        if (agg == Aggressiveness.Off) agg = Aggressiveness.Conservative;
+        ModeGentleBtn.IsChecked = agg == Aggressiveness.Conservative;
+        ModeBalancedBtn.IsChecked = agg == Aggressiveness.Normal;
+        ModeBoldBtn.IsChecked = agg == Aggressiveness.Bold;
+    }
+
+    private void UpdateAggDesc(Aggressiveness agg)
+    {
+        if (AggDescText == null) return;
+        AggDescText.Text = agg switch
+        {
+            Aggressiveness.Normal => Loc.T("Подходит почти всем", "Works great for most people"),
+            Aggressiveness.Bold => Loc.T("Исправляет больше, но чаще придётся отменять", "Fixes more, may require undo more often"),
+            _ => Loc.T("Только явные опечатки и безопасные правки", "Only obvious typos and safe fixes"),
+        };
+    }
+
     private void UpdateMinLenLabel()
     {
         if (!IsInitialized || MinWordText == null) return;
@@ -54,8 +74,8 @@ public partial class TypingPage : UserControl, IRefreshablePage
     private void RefreshStats()
     {
         StatsBadge.Text = Loc.T(
-            $"Раскладка: {_svc.Typing.LayoutFixes}  •  Опечатки: {_svc.Typing.TypoFixes}",
-            $"Layout: {_svc.Typing.LayoutFixes}  •  Typos: {_svc.Typing.TypoFixes}");
+            $"Раскладка: {_svc.Typing.LayoutFixes}  •  Опечатки: {_svc.Typing.TypoFixes}  •  Правила: {_svc.Typing.RuleFixes}",
+            $"Layout: {_svc.Typing.LayoutFixes}  •  Typos: {_svc.Typing.TypoFixes}  •  Rules: {_svc.Typing.RuleFixes}");
     }
 
     private static void SelectComboTag(ComboBox box, string tag)
@@ -68,11 +88,14 @@ public partial class TypingPage : UserControl, IRefreshablePage
             }
     }
 
-    private void OnAggChanged(object sender, SelectionChangedEventArgs e)
+    private void OnAggModeChecked(object sender, RoutedEventArgs e)
     {
-        if (_binding) return;
-        if (AggBox.SelectedItem is ComboBoxItem item && item.Tag is string tag && Enum.TryParse<Aggressiveness>(tag, out var v))
+        if (_binding || !IsInitialized) return;
+        if (sender is RadioButton rb && rb.Tag is string tag && Enum.TryParse<Aggressiveness>(tag, out var v))
+        {
             _svc.Settings.Current.Typing.Aggressiveness = v;
+            UpdateAggDesc(v);
+        }
     }
 
     private void OnSoundStyleChanged(object sender, SelectionChangedEventArgs e)

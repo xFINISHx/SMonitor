@@ -267,4 +267,174 @@ public class TypingEngineTests : IClassFixture<SpellFixture>
         Assert.Equal(0, TypingEngine.Osa("abc", "abc"));
         Assert.Equal(3, TypingEngine.Osa("abc", "xyz"));
     }
+
+    [Fact]
+    public void Default_settings_have_vista_theme_gentle_mode_and_all_rules_enabled()
+    {
+        var app = new AppSettings();
+        Assert.Equal(ThemeMode.VistaGlass, app.General.Theme);
+        Assert.Equal(Aggressiveness.Conservative, app.Typing.Aggressiveness);
+        Assert.True(app.Typing.CursorHints);
+        Assert.True(app.Typing.FixSplitSpaces);
+        Assert.True(app.Typing.FixNamesAndCities);
+        Assert.True(app.Typing.FixSentenceStart);
+        Assert.True(app.Typing.FixDoubleCaps);
+        Assert.True(app.Typing.FixCommas);
+        Assert.True(app.Typing.FixEndings);
+        Assert.True(app.Typing.FixYo);
+        Assert.True(app.Typing.FixDuplicateWords);
+    }
+
+    [Theory]
+    [InlineData("ПРивет", "ru", "Привет ")]
+    [InlineData("HEllo", "en", "Hello ")]
+    public void Double_capitals_are_fixed_while_acronyms_stay_untouched(string input, string lang, string expected)
+    {
+        var c = TypeWord(input, lang);
+        Assert.NotNull(c);
+        Assert.Equal(expected, c!.Text);
+        Assert.Null(TypeWord("HTTP", "en"));
+        Assert.Null(TypeWord("PDF", "en"));
+    }
+
+    [Fact]
+    public void Names_and_cities_are_capitalized_and_ambiguous_words_skipped()
+    {
+        Assert.Equal("Саша ", TypeWord("саша", "ru")?.Text);
+        Assert.Equal("Москве ", TypeWord("москве", "ru")?.Text);
+        Assert.Equal("Moscow ", TypeWord("moscow", "en")?.Text);
+        Assert.Null(TypeWord("вера", "ru"));
+        Assert.Null(TypeWord("мир", "ru"));
+    }
+
+    [Fact]
+    public void Sentence_start_capitalizes_after_enter_or_period()
+    {
+        _e.OnEnter();
+        Assert.Equal("Привет ", TypeWord("привет", "ru")?.Text);
+        TypeWord("дела.", "ru");
+        Assert.Equal("Хорошо ", TypeWord("хорошо", "ru")?.Text);
+    }
+
+    [Fact]
+    public void Russian_yo_is_restored_for_unambiguous_words()
+    {
+        Assert.Equal("ещё ", TypeWord("еще", "ru")?.Text);
+        Assert.Equal("зелёный ", TypeWord("зеленый", "ru")?.Text);
+        Assert.Equal("пришёл ", TypeWord("пришел", "ru")?.Text);
+        Assert.Null(TypeWord("все", "ru")); // ambiguous: все vs всё
+    }
+
+    [Fact]
+    public void Merged_words_are_split_cleanly()
+    {
+        Assert.Equal("привет как ", TypeWord("приветкак", "ru")?.Text);
+        Assert.Equal("hello world ", TypeWord("helloworld", "en")?.Text);
+    }
+
+    [Fact]
+    public void Endings_and_colloquialisms_are_fixed_safely()
+    {
+        Assert.Equal("их ", TypeWord("ихний", "ru")?.Text);
+        Assert.Equal("в общем ", TypeWord("вообщем", "ru")?.Text);
+
+        _e.Reset();
+        TypeWord("он", "ru");
+        Assert.Equal("приехал ", TypeWord("приехала", "ru")?.Text);
+
+        _e.Reset();
+        TypeWord("она", "ru");
+        Assert.Equal("пришла ", TypeWord("пришел", "ru")?.Text);
+
+        _e.Reset();
+        TypeWord("они", "ru");
+        Assert.Equal("сделали ", TypeWord("сделал", "ru")?.Text);
+
+        // Safety: nouns/adjectives must NOT be corrupted
+        _e.Reset();
+        TypeWord("он", "ru");
+        Assert.Null(TypeWord("сила", "ru"));
+        _e.Reset();
+        TypeWord("он", "ru");
+        Assert.Null(TypeWord("дело", "ru"));
+    }
+
+    [Fact]
+    public void Commas_are_inserted_and_undo_does_not_ignore_conjunction()
+    {
+        string? ignored = null;
+        _e.IgnoreRequested += w => ignored = w;
+
+        TypeWord("думаю", "ru");
+        var c = TypeWord("что", "ru");
+        Assert.NotNull(c);
+        Assert.Equal(", что ", c!.Text);
+        Assert.Equal("что".Length + 2, c.Backspaces);
+
+        var u = _e.Undo();
+        Assert.NotNull(u);
+        Assert.Equal(", что ".Length, u!.Backspaces);
+        Assert.Equal(" что", u.Text);
+        Assert.Null(ignored);
+
+        // Greeting: "Привет как" -> "Привет, как"
+        _e.Reset();
+        TypeWord("Привет", "ru");
+        var g = TypeWord("как", "ru");
+        Assert.NotNull(g);
+        Assert.Equal(", как ", g!.Text);
+
+        // "потому что" -> comma before "потому"
+        _e.Reset();
+        TypeWord("устал", "ru");
+        TypeWord("потому", "ru");
+        var p = TypeWord("что", "ru");
+        Assert.NotNull(p);
+        Assert.Equal(", потому что ", p!.Text);
+    }
+
+    [Fact]
+    public void Duplicate_words_are_removed_and_allowed_duplicates_kept()
+    {
+        TypeWord("в", "ru");
+        var c = TypeWord("в", "ru");
+        Assert.NotNull(c);
+        Assert.Equal("", c!.Text);
+        Assert.Equal(2, c.Backspaces);
+
+        var u = _e.Undo();
+        Assert.NotNull(u);
+        Assert.Equal(0, u!.Backspaces);
+        Assert.Equal("в", u.Text);
+
+        _e.Reset();
+        TypeWord("ха", "ru");
+        Assert.Null(TypeWord("ха", "ru"));
+    }
+
+    [Fact]
+    public void Bold_mode_fixes_first_letter_transposition()
+    {
+        _s.Aggressiveness = Aggressiveness.Bold;
+        Assert.Equal("привет ", TypeWord("рпивет", "ru")?.Text);
+        Assert.Equal("hello ", TypeWord("ehllo", "en")?.Text);
+    }
+
+    [Fact]
+    public void Word_predictor_completes_builtin_and_learned_words()
+    {
+        var p = new WordPredictor();
+        var builtin = p.Predict("ru", "прилож");
+        Assert.NotNull(builtin);
+        Assert.Equal("приложение", builtin!.Value.FullWord);
+        Assert.Equal("ение", builtin.Value.Suffix);
+
+        Assert.Null(p.Predict("ru", "кванто"));
+        p.Learn("ru", "квантовый");
+        p.Learn("ru", "квантовый");
+        var learned = p.Predict("ru", "кванто");
+        Assert.NotNull(learned);
+        Assert.Equal("квантовый", learned!.Value.FullWord);
+        Assert.Equal("вый", learned.Value.Suffix);
+    }
 }

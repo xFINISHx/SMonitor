@@ -19,6 +19,21 @@ public static class AppInfo
 
     public static string GetWhatsNew(string version, UpdateSettings? updateSettings = null)
     {
+        if (string.Equals(version, "1.0.4", StringComparison.OrdinalIgnoreCase))
+        {
+            return Loc.T(
+                "• Новые режимы автоисправления: Бережно / Баланс / Смело\n" +
+                "• Подсказки у курсора (дописывание слов по Tab)\n" +
+                "• Разделение слипшихся слов (приветкак → привет как)\n" +
+                "• Блок «Знаки и заглавные»: имена и города, начало предложения, две заглавные, запятые, окончания, буква «ё» и удаление повторов слов\n" +
+                "• Тема «Vista Градиент» выбрана темой по умолчанию",
+                "• New auto-correction modes: Gentle / Balanced / Bold\n" +
+                "• Cursor word completion hints (press Tab to accept)\n" +
+                "• Split merged words (helloworld → hello world)\n" +
+                "• Punctuation & capitalization rules: names & cities, sentence start, double caps, commas, endings, Russian «ё», and duplicate word removal\n" +
+                "• Vista Gradient set as the default theme");
+        }
+
         if (updateSettings != null
             && !string.Equals(version, "1.0.3", StringComparison.OrdinalIgnoreCase)
             && string.Equals(updateSettings.PendingReleaseNotesVersion, version, StringComparison.OrdinalIgnoreCase)

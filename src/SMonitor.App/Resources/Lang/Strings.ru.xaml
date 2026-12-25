@@ -223,4 +223,33 @@
     <sys:String x:Key="S_WhatsNewSubtitle">Приложение обновлено до новой версии</sys:String>
     <sys:String x:Key="S_WhatsNewClose">Отлично!</sys:String>
 
+    <!-- Smart Auto-Correct v1.0.4 -->
+    <sys:String x:Key="S_TypHowToFix">Как исправлять</sys:String>
+    <sys:String x:Key="S_AggGentle">Бережно</sys:String>
+    <sys:String x:Key="S_AggBalanced">Баланс</sys:String>
+    <sys:String x:Key="S_AggBold">Смело</sys:String>
+    <sys:String x:Key="S_AggGentleDesc">Только явные опечатки и безопасные правки</sys:String>
+    <sys:String x:Key="S_AggBalancedDesc">Подходит почти всем</sys:String>
+    <sys:String x:Key="S_AggBoldDesc">Исправляет больше, но чаще придётся отменять</sys:String>
+    <sys:String x:Key="S_TypCursorHints">Подсказки у курсора</sys:String>
+    <sys:String x:Key="S_TypCursorHintsDesc">Дописывают слово по Tab, когда продолжение почти очевидно</sys:String>
+    <sys:String x:Key="S_TypWhatToFixSection">Что исправлять — опечатки, раскладка, пробелы</sys:String>
+    <sys:String x:Key="S_TypSplitSpaces">Разделять слипшиеся слова</sys:String>
+    <sys:String x:Key="S_TypSplitSpacesDesc">приветкак → привет как, helloworld → hello world</sys:String>
+    <sys:String x:Key="S_TypPunctSection">Знаки и заглавные</sys:String>
+    <sys:String x:Key="S_TypNamesCities">Имена и города</sys:String>
+    <sys:String x:Key="S_TypNamesCitiesDesc">саша → Саша, в москве → в Москве</sys:String>
+    <sys:String x:Key="S_TypSentenceStart">Начало предложения</sys:String>
+    <sys:String x:Key="S_TypSentenceStartDesc">С большой буквы, в том числе после точки и Enter</sys:String>
+    <sys:String x:Key="S_TypDoubleCaps">Две заглавные</sys:String>
+    <sys:String x:Key="S_TypDoubleCapsDesc">ПРивет → Привет, HEllo → Hello (аббревиатуры не трогает)</sys:String>
+    <sys:String x:Key="S_TypCommas">Запятые</sys:String>
+    <sys:String x:Key="S_TypCommasDesc">Перед но, а, что, чтобы, если, который, потому что</sys:String>
+    <sys:String x:Key="S_TypEndings">Окончания</sys:String>
+    <sys:String x:Key="S_TypEndingsDesc">он приехала → он приехал, ихний → их, вообщем → в общем</sys:String>
+    <sys:String x:Key="S_TypYo">Буква ё</sys:String>
+    <sys:String x:Key="S_TypYoDesc">еще → ещё, зеленый → зелёный (только однозначные слова)</sys:String>
+    <sys:String x:Key="S_TypDupWords">Слово дважды</sys:String>
+    <sys:String x:Key="S_TypDupWordsDesc">в в магазин → в магазин</sys:String>
+
 </ResourceDictionary>

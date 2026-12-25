@@ -17,6 +17,7 @@ public sealed class TypingService : IDisposable
     private sealed record UndoRec : Rec;
     private sealed record WordRec : Rec;
     private sealed record LineRec : Rec;
+    private sealed record AcceptHintRec : Rec;
 
     private readonly TypingSettings _s;
     private readonly LayoutService _layouts;
@@ -26,7 +27,10 @@ public sealed class TypingService : IDisposable
     private readonly Thread _worker;
 
     private volatile bool _undoArmed;
+    private volatile string? _activeHintSuffix;
+    private volatile string? _activeHintLang;
     private bool _swallowBackspaceUp;
+    private bool _swallowTabUp;
     private bool _caps;
     private Hotkey _wordKey, _lineKey;
     private bool _swallowWordUp, _swallowLineUp;
@@ -38,10 +42,13 @@ public sealed class TypingService : IDisposable
     public bool Suspended { get; set; }
     public int LayoutFixes { get; private set; }
     public int TypoFixes { get; private set; }
+    public int RuleFixes { get; private set; }
     /// <summary>Returns true if the focused control is a password box. Provided by the UI layer (UI Automation).</summary>
     public Func<bool>? IsPasswordFocused { get; set; }
     public event Action<Correction>? Corrected;
     public event Action<string>? WordIgnored;
+    /// <summary>Raised when cursor autocomplete hint changes: (prefix, completionSuffix) or (null, null) to hide.</summary>
+    public event Action<string?, string?>? HintChanged;
 
     public TypingService(TypingSettings settings, LayoutService layouts, ISpellChecker spell, SoundService sound)
     {
@@ -69,6 +76,7 @@ public sealed class TypingService : IDisposable
         if (e.OwnInjected) return false;
 
         if (e.Vk == Win32.VK_BACK && !e.Down && _swallowBackspaceUp) { _swallowBackspaceUp = false; return true; }
+        if (e.Vk == Win32.VK_TAB && !e.Down && _swallowTabUp) { _swallowTabUp = false; return true; }
         if (!e.Down)
         {
             if (_swallowWordUp && _wordKey.VirtualKey == e.Vk) { _swallowWordUp = false; return true; }
@@ -92,6 +100,18 @@ public sealed class TypingService : IDisposable
         if (!_lineKey.IsEmpty && _lineKey.VirtualKey == e.Vk && _lineKey.Modifiers == mods)
         { _swallowLineUp = true; Enqueue(new LineRec()); return true; }
 
+        if (e.Vk == Win32.VK_TAB && !ctrl && !alt && !shift && !win && _activeHintSuffix != null && _s.CursorHints)
+        {
+            _swallowTabUp = true;
+            Enqueue(new AcceptHintRec());
+            return true;
+        }
+        if (e.Vk == Win32.VK_ESCAPE && _activeHintSuffix != null)
+        {
+            ClearHint();
+            return false;
+        }
+
         if (e.Vk == Win32.VK_BACK && !ctrl && !alt && !win && _undoArmed && _s.UndoWithBackspace)
         {
             _undoArmed = false;
@@ -105,7 +125,17 @@ public sealed class TypingService : IDisposable
         return false;
     }
 
-    public void OnMouse() { _undoArmed = false; Enqueue(new ResetRec()); }
+    public void OnMouse() { _undoArmed = false; ClearHint(); Enqueue(new ResetRec()); }
+
+    private void ClearHint()
+    {
+        if (_activeHintSuffix != null)
+        {
+            _activeHintSuffix = null;
+            _activeHintLang = null;
+            HintChanged?.Invoke(null, null);
+        }
+    }
 
     private void Enqueue(Rec r) { try { _queue.TryAdd(r); } catch (InvalidOperationException) { } }
 
@@ -165,7 +195,22 @@ public sealed class TypingService : IDisposable
     {
         switch (rec)
         {
-            case ResetRec: _engine.Reset(); break;
+            case ResetRec: ClearHint(); _engine.Reset(); break;
+            case AcceptHintRec:
+            {
+                var suffix = _activeHintSuffix;
+                var lang = _activeHintLang;
+                ClearHint();
+                if (!string.IsNullOrEmpty(suffix) && !string.IsNullOrEmpty(lang)
+                    && Allowed(Win32.GetForegroundWindow())
+                    && IsPasswordFocused?.Invoke() != true)
+                {
+                    InputSender.Replace(0, suffix);
+                    _engine.AppendLiteral(suffix, lang);
+                    if (_s.Sound) _sound.Play(_s.SoundStyle, _s.SoundVolume);
+                }
+                break;
+            }
             case UndoRec:
             {
                 var c = _engine.Undo();
@@ -215,11 +260,29 @@ public sealed class TypingService : IDisposable
 
     private void ProcessKey(KeyRec k)
     {
-        if (k.Fg != _lastFg) { _engine.Reset(); }
-        if (!Allowed(k.Fg)) { _engine.Reset(); return; }
+        if (k.Fg != _lastFg) { ClearHint(); _engine.Reset(); }
+        if (!Allowed(k.Fg)) { ClearHint(); _engine.Reset(); return; }
 
-        var corr = Feed(k, out _);
-        if (corr == null) return;
+        var corr = Feed(k, out var typedKey);
+        if (corr == null)
+        {
+            if (_s.CursorHints && (typedKey != null || k.Vk == Win32.VK_BACK)
+                && _engine.TryGetCurrentToken(out var prefix, out var lang)
+                && prefix.Length >= 4
+                && _engine.Predictor.Predict(lang, prefix) is { } pred
+                && IsPasswordFocused?.Invoke() != true)
+            {
+                _activeHintSuffix = pred.Suffix;
+                _activeHintLang = lang;
+                HintChanged?.Invoke(prefix, pred.Suffix);
+            }
+            else
+            {
+                ClearHint();
+            }
+            return;
+        }
+        ClearHint();
 
         // The word was completed – but the user may already be typing the next one. Collect those keys.
         var extras = new List<TypedKey>();
@@ -271,6 +334,7 @@ public sealed class TypingService : IDisposable
 
         if (c.Kind == CorrectionKind.Layout) LayoutFixes++;
         else if (c.Kind == CorrectionKind.Typo) TypoFixes++;
+        else if (c.Kind == CorrectionKind.Rule) RuleFixes++;
         Corrected?.Invoke(c);
     }
 

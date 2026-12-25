@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Media.Imaging;
 using SMonitor.App.Services;
 using SMonitor.Core.Monitors;
@@ -56,29 +57,75 @@ public static class DpiHelper
         return new Point(x, y);
     }
 
-    /// <summary>Gets the physical screen coordinates of the foreground text caret, or falls back to cursor position.</summary>
-    public static POINT GetCaretOrCursorScreenPoint()
+    /// <summary>
+    /// Attempts to find the physical screen coordinates of the foreground text caret
+    /// via Win32 GUIThreadInfo, then time-boxed UI Automation TextPattern, then cursor if inside foreground window.
+    /// </summary>
+    public static bool TryGetCaretScreenPoint(out POINT pt, int uiaTimeoutMs = 60)
     {
+        pt = default;
+        var fg = Win32.GetForegroundWindow();
+        if (fg == IntPtr.Zero) return false;
+
         try
         {
-            var fg = Win32.GetForegroundWindow();
-            if (fg != IntPtr.Zero)
+            uint tid = Win32.GetWindowThreadProcessId(fg, out _);
+            var gti = new GUITHREADINFO { cbSize = Marshal.SizeOf<GUITHREADINFO>() };
+            if (Win32.GetGUIThreadInfo(tid, ref gti) && gti.hwndCaret != IntPtr.Zero)
             {
-                uint tid = Win32.GetWindowThreadProcessId(fg, out _);
-                var gti = new GUITHREADINFO { cbSize = Marshal.SizeOf<GUITHREADINFO>() };
-                if (Win32.GetGUIThreadInfo(tid, ref gti) && gti.hwndCaret != IntPtr.Zero)
+                if (gti.rcCaret.Right != 0 || gti.rcCaret.Bottom != 0 || gti.rcCaret.Left != 0 || gti.rcCaret.Top != 0)
                 {
-                    if (gti.rcCaret.Right != 0 || gti.rcCaret.Bottom != 0 || gti.rcCaret.Left != 0 || gti.rcCaret.Top != 0)
+                    var p = new POINT(gti.rcCaret.Left, gti.rcCaret.Bottom);
+                    if (Win32.ClientToScreen(gti.hwndCaret, ref p))
                     {
-                        var pt = new POINT(gti.rcCaret.Left, gti.rcCaret.Bottom);
-                        if (Win32.ClientToScreen(gti.hwndCaret, ref pt))
-                            return pt;
+                        pt = p;
+                        return true;
                     }
                 }
             }
         }
         catch { }
 
+        try
+        {
+            var task = Task.Run(() =>
+            {
+                var el = AutomationElement.FocusedElement;
+                if (el == null) return (POINT?)null;
+                if (el.TryGetCurrentPattern(TextPattern.Pattern, out var pat) && pat is TextPattern tp)
+                {
+                    var sel = tp.GetSelection();
+                    if (sel != null && sel.Length > 0)
+                    {
+                        var rects = sel[0].GetBoundingRectangles();
+                        if (rects != null && rects.Length > 0 && rects[0].Width >= 0 && rects[0].Height > 0)
+                            return new POINT((int)Math.Round(rects[0].Right), (int)Math.Round(rects[0].Bottom));
+                    }
+                }
+                return (POINT?)null;
+            });
+            if (task.Wait(uiaTimeoutMs) && task.Result is { } uiaPt)
+            {
+                pt = uiaPt;
+                return true;
+            }
+        }
+        catch { }
+
+        // Fallback: mouse cursor if inside foreground window bounds
+        if (Win32.GetCursorPos(out var cur) && Win32.GetWindowRect(fg, out var wr)
+            && cur.X >= wr.Left && cur.X <= wr.Right && cur.Y >= wr.Top && cur.Y <= wr.Bottom)
+        {
+            pt = cur;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Gets the physical screen coordinates of the foreground text caret, or falls back to cursor position.</summary>
+    public static POINT GetCaretOrCursorScreenPoint()
+    {
+        if (TryGetCaretScreenPoint(out var pt)) return pt;
         Win32.GetCursorPos(out var cursor);
         return cursor;
     }

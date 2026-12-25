@@ -16,9 +16,10 @@
                 </StackPanel>
             </DockPanel>
 
+            <!-- Master toggle + 3-way mode + Cursor hints -->
             <Border Style="{StaticResource CardBorder}">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,8">
+                    <DockPanel Margin="0,0,0,10">
                         <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Enabled, Mode=TwoWay}" />
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{DynamicResource S_TypEnable}" FontSize="14" FontWeight="Medium" />
@@ -26,7 +27,44 @@
                         </StackPanel>
                     </DockPanel>
 
-                    <DockPanel Margin="0,6">
+                    <DockPanel Margin="0,6,0,10">
+                        <Border DockPanel.Dock="Right"
+                                CornerRadius="16"
+                                Padding="3"
+                                VerticalAlignment="Center"
+                                Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="ModeGentleBtn" GroupName="AggMode" Style="{StaticResource Chip}" Margin="0,0,2,0"
+                                             Content="{DynamicResource S_AggGentle}" Tag="Conservative" Checked="OnAggModeChecked" />
+                                <RadioButton x:Name="ModeBalancedBtn" GroupName="AggMode" Style="{StaticResource Chip}" Margin="0,0,2,0"
+                                             Content="{DynamicResource S_AggBalanced}" Tag="Normal" Checked="OnAggModeChecked" />
+                                <RadioButton x:Name="ModeBoldBtn" GroupName="AggMode" Style="{StaticResource Chip}" Margin="0"
+                                             Content="{DynamicResource S_AggBold}" Tag="Bold" Checked="OnAggModeChecked" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{DynamicResource S_TypHowToFix}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock x:Name="AggDescText" Text="{DynamicResource S_AggGentleDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6,0,0">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding CursorHints, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="{DynamicResource S_TypCursorHints}" FontSize="13.5" FontWeight="Medium" />
+                            <TextBlock Text="{DynamicResource S_TypCursorHintsDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Core: Typos, Layout, Spaces -->
+            <TextBlock Text="{DynamicResource S_TypWhatToFixSection}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
                         <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixLayout, Mode=TwoWay}" />
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{DynamicResource S_TypFixLayout}" FontSize="13.5" />
@@ -45,12 +83,11 @@
                     </DockPanel>
 
                     <DockPanel Margin="0,6">
-                        <ComboBox x:Name="AggBox" DockPanel.Dock="Right" Width="220" SelectionChanged="OnAggChanged">
-                            <ComboBoxItem Content="{DynamicResource S_AggOff}" Tag="Off" />
-                            <ComboBoxItem Content="{DynamicResource S_AggConservative}" Tag="Conservative" />
-                            <ComboBoxItem Content="{DynamicResource S_AggNormal}" Tag="Normal" />
-                        </ComboBox>
-                        <TextBlock Text="{DynamicResource S_TypAggMode}" FontSize="13.5" VerticalAlignment="Center" />
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixSplitSpaces, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypSplitSpaces}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypSplitSpacesDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
                     </DockPanel>
 
                     <DockPanel Margin="0,6">
@@ -69,6 +106,69 @@
                 </StackPanel>
             </Border>
 
+            <!-- Punctuation & Capitalization -->
+            <TextBlock Text="{DynamicResource S_TypPunctSection}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixNamesAndCities, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypNamesCities}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypNamesCitiesDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixSentenceStart, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypSentenceStart}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypSentenceStartDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixDoubleCaps, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypDoubleCaps}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypDoubleCapsDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixCommas, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypCommas}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypCommasDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixEndings, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypEndings}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypEndingsDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixYo, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypYo}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypYoDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DockPanel Margin="0,6,0,0">
+                        <ui:ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding FixDuplicateWords, Mode=TwoWay}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource S_TypDupWords}" FontSize="13.5" />
+                            <TextBlock Text="{DynamicResource S_TypDupWordsDesc}" Style="{StaticResource Hint}" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Sound -->
             <TextBlock Text="{DynamicResource S_TypSoundSection}" Style="{StaticResource SectionTitle}" />
             <Border Style="{StaticResource CardBorder}">
                 <StackPanel>
@@ -97,6 +197,7 @@
                 </StackPanel>
             </Border>
 
+            <!-- Languages & manual hotkeys -->
             <TextBlock Text="{DynamicResource S_TypLangsSection}" Style="{StaticResource SectionTitle}" />
             <Border Style="{StaticResource CardBorder}">
                 <StackPanel>
@@ -121,6 +222,7 @@
                 </StackPanel>
             </Border>
 
+            <!-- Safety & Exclusions -->
             <TextBlock Text="{DynamicResource S_TypSafetySection}" Style="{StaticResource SectionTitle}" />
             <Border Style="{StaticResource CardBorder}">
                 <StackPanel>
